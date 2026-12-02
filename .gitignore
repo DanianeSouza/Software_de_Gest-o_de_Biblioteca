@@ -1,8 +1,56 @@
-.dart_tool/
-build/
-.idea/
-.vscode/
-*.iml
-.flutter-plugins
-.flutter-plugins-dependencies
+# ===== Segredos =====
 .env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# ===== Flutter / Dart =====
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.pub-cache/
+**/.pub/
+**/build/
+**/coverage/
+*.iml
+.metadata
+
+# Android
+**/android/.gradle/
+**/android/captures/
+**/android/local.properties
+**/android/key.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+*.jks
+*.keystore
+
+# iOS / macOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/macos/Flutter/ephemeral/
+xcuserdata/
+
+# Firebase (bónus) — ficheiros com chaves
+**/google-services.json
+**/GoogleService-Info.plist
+
+# ===== Editores / SO =====
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ficheiros temporários do draw.io
+*.drawio.bkp
+*.drawio.dtmp
