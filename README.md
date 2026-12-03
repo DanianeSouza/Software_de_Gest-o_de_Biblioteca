@@ -31,34 +31,34 @@ Aplicação móvel multiplataforma para a gestão de uma Biblioteca Municipal: c
 - [Enunciado](docs/enunciado/)
 
 ### 📄 Documento de entrega
-**[Especificação de Requisitos de Software (SRS)](docs/SRS.md)**: reúne toda a análise no template do docente (atores, casos de uso no formato de Larman, modelo de domínio, interfaces, modelo relacional, FURPS+, arquitetura e uso de IA). É este o documento a apresentar ao professor.
+**Especificação de Requisitos de Software (SRS)** *(⏳ a publicar — card 14)*: reúne toda a análise no template do docente (atores, casos de uso no formato de Larman, modelo de domínio, interfaces, modelo relacional, FURPS+, arquitetura e uso de IA). É este o documento a apresentar ao professor.
 
 ### Parte 1 — Análise de requisitos
 | # | Artefacto | Estado |
 |---|---|---|
 | — | [User stories](docs/parte1/00_user_stories/user_stories.md) (27 do enunciado + 6 derivadas) | 🔍 v1 em revisão |
-| 1 | [Modelo conceptual de domínio](docs/parte1/01_modelo_dominio/README.md) | 🔍 v1 em revisão |
-| 2 | [Diagrama de casos de uso](docs/parte1/02_casos_de_uso/README.md) e [descrições dos casos de uso](docs/SRS.md#3-casos-de-uso-e-funcionalidades-do-sistema) | 🔍 v1 em revisão |
+| 1 | Modelo conceptual de domínio | ⏳ a publicar (card 04) |
+| 2 | Diagrama de casos de uso e descrições dos casos de uso | ⏳ a publicar (card 05) |
 | 3 | [Requisitos funcionais](docs/parte1/03_requisitos_funcionais/README.md) (RF-01 a RF-32) | 🔍 v1 em revisão |
-| 4 | [Requisitos não funcionais (FURPS+)](docs/SRS.md#7-atributos-de-qualidade-furps) (47 RNF) | 🔍 v1 em revisão |
-| — | [Clarificações com o cliente](docs/parte1/05_clarificacoes_cliente/clarificacoes.md) | ❓ por enviar |
-| — | [Análise das regras de negócio em falta](docs/parte1/05_clarificacoes_cliente/analise_regras_em_falta.md) | 🔍 v1 em revisão |
-| — | [Matriz de rastreabilidade](docs/parte1/rastreabilidade.md) | 🔍 v1 em revisão |
+| 4 | Requisitos não funcionais (FURPS+) (47 RNF) | ⏳ a publicar (card 11) |
+| — | Clarificações com o cliente | ⏳ a publicar (card 03) |
+| — | Análise das regras de negócio em falta | ⏳ a publicar (card 03) |
+| — | Matriz de rastreabilidade | ⏳ a publicar (card 12) |
 
 ### Diagramas (draw.io)
 | Diagrama | Onde |
 |---|---|
-| Modelo conceptual de domínio (UML) | [docs/parte1/01_modelo_dominio](docs/parte1/01_modelo_dominio/README.md) |
-| Diagrama de casos de uso | [docs/parte1/02_casos_de_uso](docs/parte1/02_casos_de_uso/README.md) |
-| Modelo relacional de dados | [docs/base_de_dados](docs/base_de_dados/README.md) |
-| Diagramas de sequência (US6/7, US12, US13/14) | [docs/parte2](docs/parte2/README.md) |
+| Modelo conceptual de domínio (UML) | ⏳ a publicar (card 04) |
+| Diagrama de casos de uso | ⏳ a publicar (card 05) |
+| Modelo relacional de dados | ⏳ a publicar (card 17) |
+| Diagramas de sequência (US6/7, US12, US13/14) | ⏳ a publicar (Parte 2) |
 
 ### Parte 2 — Desenvolvimento
 - [Design de UI/UX](docs/design/README.md)
-- [Base de dados](docs/base_de_dados/README.md)
+- Base de dados *(⏳ a publicar — card 17)*
 - [Segurança (RLS, Storage, RGPD)](docs/seguranca/README.md)
 - [Estratégia de testes](docs/testes/README.md)
-- [Documentação por User Story](docs/parte2/README.md)
+- Documentação por User Story *(⏳ Parte 2)*
 
 > Legenda: ⏳ Em curso · 🔍 Em revisão · ✅ Concluído
 
