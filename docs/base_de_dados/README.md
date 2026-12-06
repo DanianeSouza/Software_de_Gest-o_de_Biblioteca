@@ -16,7 +16,7 @@ Derivado do [modelo de domínio](../parte1/01_modelo_dominio/README.md), com PK/
 | BD2 | `livros.isbn` (ISBN-13) é a chave primária | Chave natural, única por regra de negócio (RN-06.3) |
 | BD3 | `exemplares.codigo` é a chave primária | O enunciado diz que cada exemplar tem um código próprio |
 | BD4 | Tabelas intermédias `livro_autores`, `interesses`, `marcacoes_util` | Resolvem as relações N:N (N:M → tabela, como nos slides do docente) |
-| BD5 | `multas` e `danos` com `emprestimo_id` único | No máximo uma multa e um dano por empréstimo |
+| BD5 | `danos.emprestimo_id` único; `multas` com único (`emprestimo_id`, `tipo`) | No máximo um dano e uma multa de cada tipo por empréstimo |
 | BD6 | Imagens só como caminho (`*_path`) | Ficheiros no Supabase Storage (capas públicas; fotografias de leitores e danos privadas) |
 | BD7 | Tabela `regulamento` com os valores das regras | Prazos e multas iguais para todos e alteráveis sem nova versão da app |
 | BD8 | Restrição: um único empréstimo ativo por exemplar | Impede o duplo empréstimo mesmo com pedidos simultâneos |
