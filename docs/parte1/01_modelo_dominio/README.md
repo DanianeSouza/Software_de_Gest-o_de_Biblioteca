@@ -60,7 +60,7 @@ Conjuntos fixos de valores, ligados à classe que os usa por uma **seta a tracej
 | D2 | **Exemplar** separado de **Livro** (composição: o livro tem 0..* exemplares) | O exemplar tem código próprio e estado próprio; é o alvo da requisição | Enunciado §2 |
 | D3 | O Exemplar tem dois estados: **conservação** e **circulação** | Onde está o exemplar é diferente de como está fisicamente | Análise 1.1 (CL-25, CL-70) |
 | D4 | **OrigemDoDado** compõe o Livro e liga à **FonteBibliográfica** | "indicar de onde veio cada dado"; novas fontes no futuro | Enunciado §2; CL-21, CL-22 |
-| D5 | **Multa** e **Dano** em composição com o **Empréstimo** (0..1 cada) | Só existem no contexto de um empréstimo; criados na devolução | US13, US14 |
+| D5 | **Multa** (0..2) e **Dano** (0..1) em composição com o **Empréstimo** | Só existem no contexto de um empréstimo; criados na devolução. Um empréstimo pode ter no máximo uma multa de cada tipo (Atraso e Dano) | US13, US14; CL-38 |
 | D6 | **Regulamento** com prazos, valores e limites | Regras iguais para todos e configuráveis | Enunciado §2; análise 3.1 |
 | D7 | **Denúncia** e **MarcaçãoÚtil** em composição com a **Avaliação** | Só fazem sentido associadas a uma avaliação | Enunciado §2; US21 |
 | D8 | Uma avaliação por leitor e por livro | Não inflacionar a média; a US19 permite alterar | CL-50 |
