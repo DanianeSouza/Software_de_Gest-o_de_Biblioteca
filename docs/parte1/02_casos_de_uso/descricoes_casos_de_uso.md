@@ -194,8 +194,10 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 3. O leitor escolhe um livro e o sistema mostra o seu detalhe (UC09).
 
 **Fluxos alternativos**
+- *1a.* O texto é um ISBN válido: o sistema abre logo o detalhe desse livro (UC09).
 - *2a.* Não há resultados: o sistema mostra "Nenhum livro encontrado".
 - *2b.* Sem rede: o sistema mostra os últimos resultados guardados e a hora em que foram obtidos.
+- *\*b.* O utilizador não tem sessão: a pesquisa funciona na mesma (o catálogo é público).
 
 ### UC09 — Ver detalhe de livro
 
@@ -210,12 +212,13 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 
 **Fluxo principal**
 1. O utilizador indica o ISBN (10 ou 13 dígitos, com ou sem hífens) ou escolhe um livro na pesquisa.
-2. O sistema mostra capa, título, autores, género, descrição, exemplares disponíveis e classificação média.
+2. O sistema mostra capa, título, autores, género, descrição, exemplares disponíveis (sem contar os que estão em mau estado) e classificação média.
 3. O sistema mostra ao leitor a opção "Requisitar", se houver exemplares, ou "Reservar", se não houver.
 
 **Fluxos alternativos**
 - *1a.* O ISBN é inválido ou não existe: o sistema mostra a mensagem correspondente.
 - *3a.* O utilizador é bibliotecário: o sistema mostra também a lista de exemplares e as ações de gestão. Um leitor nunca vê os códigos dos exemplares nem quem os tem.
+- *3b.* O utilizador não tem sessão: o sistema mostra o detalhe com o botão "Entrar para requisitar".
 
 ### UC10 — Registar livro
 
@@ -346,7 +349,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 2. O sistema pede confirmação e mostra o prazo para levantar.
 3. O leitor confirma.
 4. O sistema valida no servidor que o leitor não tem livros em atraso nem multas por pagar, tem menos de 3 livros requisitados ou emprestados e ainda não tem este livro.
-5. O sistema reserva um exemplar disponível e regista a requisição, numa só operação.
+5. O sistema reserva um exemplar disponível que não esteja em mau estado e regista a requisição, numa só operação.
 6. O sistema mostra a confirmação: levantar até 48 h e a data de devolução prevista.
 
 **Fluxos alternativos**
@@ -469,6 +472,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 **Fluxos alternativos**
 - *2a.* A requisição expirou: não aparece (foi cancelada pelo UC24).
 - *3a.* O exemplar entregue não é o requisitado: o sistema avisa e não confirma.
+- *3b.* É uma reserva e o leitor deixou de cumprir as condições (atrasos, multas por pagar, limite de 3 livros): o sistema recusa e indica o motivo; a reserva mantém-se disponível até ao fim do prazo.
 - *4a.* Bónus: o leitor recebe a notificação com a data de devolução (UC34).
 
 **Clarificações em aberto:** CL-31, CL-33
@@ -479,7 +483,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 
 | Ator e condições | |
 |---|---|
-| **Ator principal** | Bibliotecário (o leitor pode iniciar na app; a devolução só fica efetiva com o bibliotecário) |
+| **Ator principal** | Bibliotecário (o leitor entrega o livro ao balcão) |
 | **Pré-condições** | Existe um empréstimo `Emprestado` do exemplar. |
 | **Pós-condição** | Empréstimo `Devolvido` com a data; multa registada se houve atraso; exemplar `Disponível`, guardado para o 1.º da fila de reservas ou fora de circulação. |
 | **Requisitos** | RF-13 · RNF-R02, RNF-R04 |
@@ -495,7 +499,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 **Fluxos alternativos**
 - *2a.* Não há empréstimo ativo para o exemplar: o sistema informa e nada é registado.
 - *3a.* O exemplar está danificado: **«extend» UC22**.
-- *5a.* Há reservas em espera para o livro: o exemplar fica guardado para o 1.º da fila, cuja reserva passa a `Disponível para levantamento`.
+- *5a.* Há reservas em espera para o livro: o exemplar fica guardado para o 1.º da fila, cuja reserva passa a `Disponível para levantamento`. Se o exemplar tiver dano, fica fora de circulação e as reservas continuam à espera de outro exemplar.
 - *6a.* O leitor quer avaliar o livro: **«extend» UC25**.
 
 **Clarificações em aberto:** CL-33, CL-39, CL-72, CL-76
@@ -584,7 +588,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | **Requisitos** | RF-12, RF-16 · RNF-R02, RNF-R04 |
 
 **Fluxo principal**
-1. De hora a hora **(proposta)**, o sistema procura requisições e reservas fora de prazo.
+1. De hora a hora **(proposta)**, o sistema procura requisições e reservas fora de prazo (48 h corridas, na hora de Lisboa).
 2. O sistema cancela as requisições e expira as reservas.
 3. Para cada exemplar libertado, o sistema guarda-o para o 1.º da fila de reservas ou devolve-o a `Disponível`.
 
@@ -821,11 +825,11 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 |---|---|
 | **Ator principal** | Tempo |
 | **Pré-condições** | O leitor tem o tipo Lembretes ativo. |
-| **Pós-condição** | Cada aviso é enviado uma só vez por empréstimo. |
+| **Pós-condição** | Cada aviso é enviado uma vez por empréstimo e por data de devolução (depois de um prolongamento, há novo lembrete). |
 | **Requisitos** | RF-26 |
 
 **Fluxo principal**
-1. Uma vez por dia, o sistema procura empréstimos com devolução no dia seguinte e empréstimos no 1.º dia de atraso.
+1. Todos os dias às 10h00, hora de Lisboa **(proposta)**, o sistema procura empréstimos com devolução no dia seguinte e empréstimos no 1.º dia de atraso.
 2. Para cada um, o sistema envia o lembrete ou o aviso (**«include» UC32**).
 
 **Clarificações em aberto:** CL-60
@@ -842,5 +846,5 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 | **Requisitos** | RF-27 |
 
 **Fluxo principal**
-1. Uma reserva passa a `Disponível para levantamento`, ou faltam 12 horas para expirar.
+1. Uma reserva passa a `Disponível para levantamento`, ou faltam 12 horas para expirar (verificado de hora a hora).
 2. O sistema envia o aviso correspondente (**«include» UC32**).
