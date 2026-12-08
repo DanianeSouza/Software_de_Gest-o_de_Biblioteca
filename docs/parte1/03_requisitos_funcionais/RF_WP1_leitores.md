@@ -4,7 +4,7 @@
 
 > Regras marcadas com **(proposta)** dependem de uma clarificação ainda sem resposta do cliente (ver [clarificações](../05_clarificacoes_cliente/clarificacoes.md) e [análise das regras em falta](../05_clarificacoes_cliente/analise_regras_em_falta.md)).
 
-**Conceitos usados** (ver [modelo de domínio](../01_modelo_dominio/README.md)): Utilizador, Leitor, Bibliotecário, Género (interesses).
+**Conceitos usados** (ver [modelo de domínio](../01_modelo_dominio/README.md)): Leitor, Bibliotecário, Género (interesses).
 
 **Regra transversal (RGPD)** — **RN-T1.1** Os dados pessoais, a fotografia e o histórico de um leitor só podem ser vistos pelo próprio e pelos bibliotecários; esta regra é garantida no servidor (políticas RLS), e não apenas escondendo ecrãs. *(Enunciado §2)*
 
@@ -17,21 +17,10 @@
 | **Identificador** | RF-31 |
 | **User Story** | US-E1 — Como visitante quero criar uma conta de leitor, para poder requisitar livros. |
 | **Ator** | Leitor (visitante) |
+| **Caso de uso** | UC01 |
 | **Descrição** | Um visitante cria uma conta de leitor com os seus dados e consentimento para o tratamento de dados pessoais. |
 | **Pré-condições** | O visitante não tem sessão iniciada. |
-| **Pós-condições** | Existe uma conta com o papel Leitor e um número de leitor único; o consentimento fica registado com data. |
 | **Origem** | Enunciado §2 (RGPD); CL-01, CL-02, CL-10, CL-77 |
-
-**Cenário principal**
-1. O visitante escolhe "Criar conta".
-2. O sistema pede nome, email, telemóvel, data de nascimento e palavra-passe, e mostra a política de privacidade.
-3. O visitante preenche e aceita o tratamento de dados.
-4. O sistema cria a conta, gera o número de leitor e inicia a sessão.
-
-**Cenários secundários**
-- **3.1** Email já registado: o sistema informa e sugere recuperar a palavra-passe.
-- **3.2** O visitante não aceita o tratamento de dados: a conta não é criada.
-- **3.3** O visitante tem menos de 13 anos: o sistema informa que o registo tem de ser feito na biblioteca com o encarregado de educação. **(proposta, CL-77)**
 
 **Regras de negócio**
 - **RN-31.1** O leitor regista-se sozinho na app. **(proposta, CL-01)**
@@ -55,9 +44,9 @@
 | **Identificador** | RF-32 |
 | **User Story** | US-E2 — Como leitor ou bibliotecário quero iniciar sessão, para ver as funcionalidades do meu papel. |
 | **Ator** | Leitor, Bibliotecário |
+| **Caso de uso** | UC02 |
 | **Descrição** | O utilizador entra com email e palavra-passe; a app mostra as funcionalidades do seu papel. |
 | **Pré-condições** | O utilizador tem conta. |
-| **Pós-condições** | Sessão iniciada; menus de acordo com o papel. |
 | **Origem** | Enunciado §3 |
 
 **Regras de negócio**
@@ -78,21 +67,10 @@
 | **Identificador** | RF-01 |
 | **User Story** | US1 — Como Leitor quero consultar e atualizar os meus dados pessoais, a minha fotografia e os meus interesses, para a biblioteca ter os meus dados certos e eu receber sugestões a meu gosto. |
 | **Ator** | Leitor |
+| **Caso de uso** | UC03 |
 | **Descrição** | O leitor vê e altera os seus dados, a sua fotografia e os géneros que lhe interessam. |
 | **Pré-condições** | O leitor tem sessão iniciada. |
-| **Pós-condições** | Os dados ficam atualizados; a fotografia fica guardada no armazenamento privado. |
 | **Origem** | Enunciado §2 e §5 (US1); CL-10, CL-11, CL-15 |
-
-**Cenário principal**
-1. O leitor abre "O meu perfil".
-2. O sistema mostra os dados, a fotografia, o número de leitor e os interesses.
-3. O leitor altera dados, escolhe uma nova fotografia (galeria ou câmara) e/ou marca os géneros de interesse.
-4. O leitor guarda.
-5. O sistema valida, comprime a fotografia, guarda e confirma.
-
-**Cenários secundários**
-- **4.1** Campo obrigatório vazio ou email inválido: o sistema assinala e não guarda.
-- **5.1** Falha no envio da fotografia: os outros dados são guardados e o sistema avisa que a fotografia não foi atualizada.
 
 **Regras de negócio**
 - **RN-01.1** O leitor não pode alterar o seu número de leitor nem o seu papel.
@@ -116,17 +94,10 @@
 | **Identificador** | RF-02 |
 | **User Story** | US2 — Como Bibliotecário quero consultar o detalhe de um leitor dado o seu número de leitor, para o atender ao balcão sabendo o que tem emprestado, reservado e por pagar. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC06 |
 | **Descrição** | O bibliotecário introduz um número de leitor e vê os dados, a fotografia, os empréstimos, as reservas e as multas desse leitor. |
 | **Pré-condições** | O bibliotecário tem sessão iniciada. |
-| **Pós-condições** | Nenhuma (consulta). |
 | **Origem** | Enunciado §5 (US2); CL-02 |
-
-**Cenário principal**
-1. O bibliotecário introduz o número de leitor.
-2. O sistema mostra os dados pessoais, a fotografia, os empréstimos ativos, as requisições por levantar, as reservas e as multas por pagar.
-
-**Cenários secundários**
-- **2.1** Número inexistente: o sistema mostra "Leitor não encontrado".
 
 **Regras de negócio**
 - **RN-02.1** Só bibliotecários acedem ao detalhe de outros leitores (RN-T1.1).
@@ -145,9 +116,9 @@
 | **Identificador** | RF-03 |
 | **User Story** | US3 — Como Bibliotecário quero pesquisar leitores por nome, telemóvel ou email, para encontrar um leitor que não sabe o seu número. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC07 |
 | **Descrição** | O bibliotecário procura leitores por texto parcial e abre o detalhe (RF-02). |
 | **Pré-condições** | O bibliotecário tem sessão iniciada. |
-| **Pós-condições** | Nenhuma (consulta). |
 | **Origem** | Enunciado §5 (US3) |
 
 **Regras de negócio**
@@ -169,9 +140,9 @@
 | **Identificador** | RF-04 |
 | **User Story** | US4 — Como Leitor quero receber sugestões de livros com base nos meus interesses, para descobrir livros de que vou gostar. |
 | **Ator** | Leitor |
+| **Caso de uso** | UC04 |
 | **Descrição** | O sistema sugere livros dos géneros de interesse do leitor que ele ainda não leu. |
 | **Pré-condições** | O leitor tem sessão iniciada. |
-| **Pós-condições** | Nenhuma (consulta). |
 | **Origem** | Enunciado §5 (US4); CL-11, CL-12 |
 
 **Regras de negócio**
@@ -193,21 +164,10 @@
 | **Identificador** | RF-05 |
 | **User Story** | US5 — Como Leitor quero eliminar a minha conta, para os meus dados pessoais deixarem de ser guardados pela biblioteca (RGPD). |
 | **Ator** | Leitor |
+| **Caso de uso** | UC05 |
 | **Descrição** | O leitor elimina a conta; o sistema apaga os dados pessoais e a fotografia e anonimiza o histórico (direito ao apagamento, RGPD). |
 | **Pré-condições** | O leitor tem sessão iniciada e não tem pendências (RN-05.1). |
-| **Pós-condições** | A conta deixa de existir; os dados pessoais e a fotografia são apagados; o histórico de empréstimos e as avaliações ficam anónimos; as reservas são canceladas. |
 | **Origem** | Enunciado §2 (RGPD) e §5 (US5); CL-13, CL-14 |
-
-**Cenário principal**
-1. O leitor escolhe "Eliminar conta".
-2. O sistema verifica se há pendências.
-3. O sistema explica o que vai ser apagado e o que fica anónimo, e pede confirmação (palavra-passe).
-4. O leitor confirma.
-5. O sistema cancela as reservas, apaga os dados pessoais e a fotografia, anonimiza o histórico e as avaliações, e termina a sessão.
-
-**Cenários secundários**
-- **2.1** Tem empréstimos ativos, requisições ou multas por pagar: o sistema não permite e lista o que falta resolver.
-- **4.1** O leitor cancela: nada muda.
 
 **Regras de negócio**
 - **RN-05.1** Não pode eliminar a conta com empréstimos ativos, requisições por levantar ou multas por pagar. **(proposta, CL-13)**
