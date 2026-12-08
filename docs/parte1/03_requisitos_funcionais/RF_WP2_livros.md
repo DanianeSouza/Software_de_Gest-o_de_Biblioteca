@@ -6,8 +6,6 @@
 
 **Conceitos usados** (ver [modelo de domínio](../01_modelo_dominio/README.md)): Livro, Autor, Género, Exemplar, FonteBibliográfica, OrigemDoDado.
 
-**Numeração dos cenários secundários:** o número indica o passo do cenário principal onde acontece (ex.: 4.1 = alternativa ao passo 4). Nos RF com mais do que um cenário principal, o número leva antes a letra do cenário (ex.: A3.1 = passo 3 de "Adicionar exemplar").
-
 **Estados do exemplar** (iguais no WP#3): conservação `Novo`, `Bom`, `Razoável`, `Mau`; circulação `Disponível`, `Requisitado`, `Emprestado`, `Guardado para reserva`, `Fora de circulação`.
 
 ---
@@ -19,27 +17,10 @@
 | **Identificador** | RF-06 |
 | **User Story** | US6 — Como Bibliotecário quero registar um livro (ISBN, título, género, descrição, autor(es) e capa), para que fique disponível no catálogo. O ISBN tem de ser válido e único. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC10 |
 | **Descrição** | O sistema permite ao bibliotecário criar um livro novo no catálogo, com ISBN, título, género, descrição, um ou mais autores e capa. |
 | **Pré-condições** | O bibliotecário tem sessão iniciada. |
-| **Pós-condições** | O livro fica guardado no catálogo, sem exemplares, e passa a aparecer nas pesquisas. |
 | **Origem** | Enunciado §2 e §5 (US6); CL-20, CL-24 |
-
-**Cenário principal**
-1. O bibliotecário escolhe "Registar livro".
-2. O sistema mostra o formulário de registo.
-3. O bibliotecário introduz o ISBN.
-4. O sistema valida o ISBN e preenche os restantes campos a partir das fontes bibliográficas (inclui RF-07).
-5. O bibliotecário confirma ou corrige os dados, escolhe o género e os autores, e escolhe ou altera a capa.
-6. O bibliotecário confirma o registo.
-7. O sistema guarda o livro e mostra o seu detalhe (RF-10).
-
-**Cenários secundários**
-- **4.1** O ISBN é inválido: o sistema mostra "ISBN inválido" junto ao campo e não avança.
-- **4.2** Já existe um livro com esse ISBN: o sistema avisa e oferece abrir o livro existente.
-- **4.3** Nenhuma fonte conhece o ISBN: o sistema avisa e o bibliotecário preenche os campos à mão.
-- **5.1** O autor não existe no catálogo: o bibliotecário escreve o nome e o autor é criado quando o livro for guardado.
-- **5.2** O género pretendido não existe na lista: o bibliotecário acrescenta-o e fica disponível para todos os livros.
-- **6.1** Falta um campo obrigatório: o sistema assinala o campo e não guarda.
 
 **Regras de negócio**
 - **RN-06.1** O ISBN é obrigatório e tem de ter um dígito de controlo válido (ISBN-10 ou ISBN-13). **(proposta, CL-20)**
@@ -70,24 +51,10 @@
 | **Identificador** | RF-07 |
 | **User Story** | US7 — Como Bibliotecário quero introduzir apenas o ISBN e ver o título, os autores, a descrição e a capa preenchidos a partir de múltiplas fontes bibliográficas, para registar livros mais depressa e sem erros. |
 | **Ator** | Bibliotecário; Catálogos bibliográficos (Google Books, Open Library) |
+| **Caso de uso** | UC11 |
 | **Descrição** | A partir de um ISBN válido, o sistema consulta várias fontes bibliográficas públicas, combina os resultados, preenche o título, os autores, a descrição e a capa, indica de que fonte veio cada dado e deixa o bibliotecário corrigir. |
 | **Pré-condições** | O bibliotecário está no registo (RF-06) ou na atualização (RF-08) de um livro e introduziu um ISBN válido. |
-| **Pós-condições** | Os campos ficam preenchidos com a indicação da fonte; ao guardar, a origem de cada campo fica registada (OrigemDoDado). |
 | **Origem** | Enunciado §2 ("combinar a informação das várias fontes, indicar de onde veio cada dado e permitir ao bibliotecário corrigir"; "admite acrescentar outras fontes no futuro"); CL-21, CL-22, CL-23 |
-
-**Cenário principal**
-1. O bibliotecário introduz um ISBN válido.
-2. O sistema consulta todas as fontes ativas ao mesmo tempo.
-3. O sistema combina os resultados por campo, segundo a prioridade de cada fonte.
-4. O sistema preenche o título, os autores, a descrição e a capa, e mostra junto a cada campo a fonte de onde veio (ex.: "Capa · Open Library").
-5. O bibliotecário pode, para cada campo, escolher a versão de outra fonte ou editar o valor à mão.
-6. O bibliotecário continua o registo (RF-06, passo 5).
-
-**Cenários secundários**
-- **2.1** Uma fonte não responde em 5 s ou dá erro: o sistema continua com as restantes e indica qual falhou.
-- **2.2** Nenhuma fonte conhece o ISBN: o sistema informa e deixa os campos vazios para preenchimento manual.
-- **2.3** Sem ligação à internet: o sistema informa e permite preencher à mão.
-- **5.1** O bibliotecário edita um campo: a origem desse campo passa a "Bibliotecário".
 
 **Regras de negócio**
 - **RN-07.1** As fontes são consultadas no servidor (Edge Function), e não diretamente pela app.
@@ -114,23 +81,10 @@
 | **Identificador** | RF-08 |
 | **User Story** | US8 — Como Bibliotecário quero atualizar os dados de um livro, incluindo a capa, para corrigir erros e manter o catálogo atualizado. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC12 |
 | **Descrição** | O sistema permite alterar o título, o género, a descrição, os autores e a capa de um livro existente. |
 | **Pré-condições** | O bibliotecário tem sessão iniciada e o livro existe. |
-| **Pós-condições** | Os dados do livro ficam atualizados; a capa antiga é substituída no armazenamento. |
 | **Origem** | Enunciado §5 (US8) |
-
-**Cenário principal**
-1. O bibliotecário abre o detalhe do livro (RF-10) e escolhe "Editar".
-2. O sistema mostra o formulário com os dados atuais e a origem de cada campo.
-3. O bibliotecário altera os campos pretendidos e, se quiser, escolhe uma nova capa (galeria, câmara ou fontes bibliográficas).
-4. O bibliotecário confirma.
-5. O sistema valida, guarda e mostra o detalhe atualizado.
-
-**Cenários secundários**
-- **3.1** O bibliotecário pede "Atualizar a partir das fontes": o sistema executa RF-07 e mostra as diferenças antes de substituir.
-- **3.2** A imagem escolhida não é JPG, PNG ou WebP, ou não fica abaixo do tamanho máximo depois de comprimida (RN-08.5): o sistema recusa e explica porquê.
-- **3.3** O livro ainda não tem exemplares e o ISBN está errado: o bibliotecário corrige o ISBN (RN-08.1).
-- **5.1** Outro bibliotecário alterou o livro entretanto: o sistema avisa e mostra os dados mais recentes.
 
 **Regras de negócio**
 - **RN-08.1** O ISBN só pode ser alterado enquanto o livro não tiver exemplares; o novo ISBN segue as regras RN-06.1 a RN-06.3. Depois de existir um exemplar, o ISBN fica fixo. Não existe "remover livro": um livro com exemplares fica sempre no catálogo, para manter o histórico (RN-09.5). **(proposta, CL-28)**
@@ -159,31 +113,10 @@
 | **Identificador** | RF-09 |
 | **User Story** | US9 — Como Bibliotecário quero registar exemplares de um livro (código e estado de conservação) e retirar um exemplar de circulação, para saber quantas cópias há para emprestar e não emprestar as que estão em mau estado. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC13 |
 | **Descrição** | O sistema permite acrescentar exemplares físicos a um livro, cada um com código próprio e estado de conservação, e retirar um exemplar de circulação. |
 | **Pré-condições** | O bibliotecário tem sessão iniciada e o livro existe. |
-| **Pós-condições** | **Registar:** o exemplar fica `Disponível` para requisição. **Retirar:** o exemplar fica `Fora de circulação` e deixa de poder ser requisitado. |
 | **Origem** | Enunciado §2 ("cada exemplar tem um código próprio e um estado de conservação"; "o exemplar é retirado de circulação"); §5 (US9); CL-25, CL-26, CL-27, CL-70 |
-
-**Cenário principal A — adicionar exemplar**
-1. No detalhe do livro, o bibliotecário escolhe "Adicionar exemplar".
-2. O sistema propõe um código para o exemplar.
-3. O bibliotecário confirma ou altera o código e escolhe o estado de conservação.
-4. O sistema guarda o exemplar com o estado de circulação `Disponível`.
-
-**Cenário principal R — retirar de circulação**
-1. No detalhe do livro, o bibliotecário escolhe um exemplar e "Retirar de circulação".
-2. O sistema pede o motivo (dano, perda, abate…) e confirmação.
-3. O sistema muda o estado de circulação para `Fora de circulação`.
-
-**Cenário principal V — voltar a pôr em circulação**
-1. No detalhe do livro, o bibliotecário escolhe um exemplar `Fora de circulação` e "Voltar a pôr em circulação".
-2. O bibliotecário indica o estado de conservação atual.
-3. O sistema muda o exemplar para `Disponível`, ou para `Guardado para reserva` se houver reservas em espera (como na devolução, RN-13.4 do WP#3).
-
-**Cenários secundários**
-- **A3.1** O código já existe: o sistema avisa e pede outro.
-- **R1.1** O exemplar está `Requisitado`, `Emprestado` ou `Guardado para reserva`: o sistema não permite retirá-lo e indica porquê.
-- **R3.1** Depois de retirar o exemplar, o livro fica sem nenhum exemplar em circulação e tem reservas em espera: o sistema avisa o bibliotecário de quantas reservas estão à espera. As reservas mantêm-se na fila até um exemplar voltar a circulação ou ser registado.
 
 **Regras de negócio**
 - **RN-09.1** O código do exemplar é único em toda a biblioteca. Por defeito é gerado (ex.: ISBN + nº sequencial), mas pode ser alterado. A unicidade é garantida no servidor (restrição única na base de dados), e não só na app, para não haver códigos repetidos com dois bibliotecários ao mesmo tempo. **(proposta, CL-26)**
@@ -213,23 +146,10 @@
 | **Identificador** | RF-10 |
 | **User Story** | US10 — Como Leitor ou Bibliotecário quero ver o detalhe de um livro dado o seu ISBN, para saber do que trata e se há exemplares disponíveis. |
 | **Ator** | Leitor, Bibliotecário (também disponível para quem não tem sessão) |
+| **Caso de uso** | UC09 |
 | **Descrição** | O sistema mostra a informação completa de um livro, a partir do seu ISBN ou de uma pesquisa. |
 | **Pré-condições** | O livro existe no catálogo. |
-| **Pós-condições** | Nenhuma (consulta). |
 | **Origem** | Enunciado §2 ("O catálogo é público"); §5 (US10) |
-
-**Cenário principal**
-1. O utilizador introduz um ISBN ou escolhe um livro numa pesquisa (RF-11).
-2. O sistema mostra: capa, título, autores, género, descrição, ISBN, número de exemplares disponíveis e a classificação média com o número de avaliações (WP#4).
-3. Se o utilizador for Leitor, o sistema mostra a ação "Requisitar" (há exemplares disponíveis) ou "Reservar" (não há) (WP#3).
-4. Se o utilizador for Bibliotecário, o sistema mostra também a lista de exemplares (código, estado de conservação e de circulação), a origem de cada dado e as ações "Editar" e "Adicionar exemplar".
-
-**Cenários secundários**
-- **1.1** O ISBN não existe no catálogo: o sistema mostra "Livro não encontrado".
-- **1.2** O ISBN é inválido: o sistema mostra "ISBN inválido".
-- **2.1** O livro não tem capa: o sistema mostra uma imagem genérica.
-- **2.2** Sem ligação à internet: o sistema mostra os dados guardados em cache, se existirem, e indica que podem estar desatualizados.
-- **3.1** O utilizador não tem sessão iniciada: o sistema mostra o detalhe na mesma, com o botão "Entrar para requisitar" no lugar de "Requisitar" e "Reservar". Ao tocar, abre o início de sessão ou o registo.
 
 **Regras de negócio**
 - **RN-10.1** O detalhe do livro é público: não exige sessão para consulta (enunciado §2: "O catálogo é público"). Requisitar e reservar exigem sessão de Leitor.
@@ -254,21 +174,10 @@
 | **Identificador** | RF-11 |
 | **User Story** | US11 — Como Leitor quero pesquisar livros por género, por título ou por autor, para encontrar depressa o que quero ler. |
 | **Ator** | Leitor (também disponível para o Bibliotecário e para quem não tem sessão) |
+| **Caso de uso** | UC08 |
 | **Descrição** | O sistema permite procurar livros do catálogo por texto (título, autor ou ISBN) e filtrar por género. |
 | **Pré-condições** | Nenhuma (o catálogo é público). |
-| **Pós-condições** | Nenhuma (consulta). |
 | **Origem** | Enunciado §2 ("organizados por género"; "O catálogo é público"); §5 (US11) |
-
-**Cenário principal**
-1. O utilizador abre o catálogo.
-2. O utilizador escreve um texto (título, autor ou ISBN) e/ou escolhe um género.
-3. O sistema mostra os livros que correspondem, com capa pequena, título, autores e disponibilidade.
-4. O utilizador escolhe um livro e o sistema mostra o detalhe (RF-10).
-
-**Cenários secundários**
-- **3.1** Sem resultados: o sistema mostra "Nenhum livro encontrado" e sugere limpar os filtros.
-- **3.2** Mais resultados do que cabem numa página: o sistema carrega mais à medida que o utilizador desce na lista.
-- **3.3** Sem ligação à internet: o sistema informa e mostra os últimos resultados em cache, se existirem.
 
 **Regras de negócio**
 - **RN-11.1** A pesquisa por texto procura no título e nos nomes dos autores, sem distinguir maiúsculas/minúsculas nem acentos (ex.: "camoes" encontra "Camões"). Se o texto for um ISBN válido (10 ou 13 dígitos, com ou sem hífens), o sistema abre logo o detalhe desse livro (RF-10).
