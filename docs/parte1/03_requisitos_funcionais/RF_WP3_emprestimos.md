@@ -11,11 +11,9 @@
 - **RN-T.1** Todas as regras de prazos, limites e multas são aplicadas **no servidor** (funções SQL / Edge Functions), com os valores da tabela Regulamento. A app só mostra o resultado. *(Enunciado: "as regras têm de ser iguais para todos e não podem ser contornadas")*
 - **RN-T.2** Um exemplar nunca pode ter mais do que um empréstimo ativo (requisitado ou emprestado). *(Enunciado: "já aconteceu o mesmo exemplar ficar registado como emprestado a duas pessoas")*
 - **RN-T.3** Estados do empréstimo: `Requisitado` → `Emprestado` → `Devolvido`, ou `Requisitado` → `Cancelado`. **(proposta, CL-31, CL-32)**
-- **RN-T.4** As expirações (requisição não levantada, RN-12.6; reserva não levantada, RN-16.5) são feitas por uma tarefa agendada no servidor (pg_cron), que corre de hora a hora. As 48 h são horas corridas, contadas na hora de Lisboa (RNF-R07): uma requisição feita à sexta às 18h00 expira no domingo às 18h00. Se a biblioteca fechar ao fim de semana, o cliente pode preferir dias úteis. **(proposta, CL-32, CL-37)**
+- **RN-T.4** As expirações (requisição não levantada, RN-12.6; reserva não levantada, RN-16.5) são feitas por uma tarefa agendada no servidor (pg_cron), que corre de hora a hora. As 48 h são horas corridas, contadas na hora de Lisboa (RNF-R02): uma requisição feita à sexta às 18h00 expira no domingo às 18h00. Se a biblioteca fechar ao fim de semana, o cliente pode preferir dias úteis. **(proposta, CL-32, CL-37)**
 - **RN-T.5** Só exemplares `Disponível` em estado de conservação `Novo`, `Bom` ou `Razoável` podem ser requisitados ou guardados para uma reserva (RN-09.6 do WP#2).
 - **RN-T.6** Os estados de circulação do exemplar são os mesmos do WP#2 (RN-09.3): `Disponível`, `Requisitado`, `Emprestado`, `Guardado para reserva`, `Fora de circulação`.
-
-**Numeração dos cenários secundários:** o número indica o passo do cenário principal onde acontece (ex.: 2.1 = alternativa ao passo 2). Nos RF com dois cenários principais, o número leva antes a letra do cenário (ex.: P2.1 = passo 2 de "Prolongar").
 
 ---
 
@@ -26,24 +24,10 @@
 | **Identificador** | RF-12 |
 | **User Story** | US12 — Como Leitor quero requisitar um livro na app, para o garantir antes de ir à biblioteca levantá-lo. A requisição só é aceite se houver um exemplar disponível e se eu não tiver livros em atraso, não tiver multas por pagar e tiver no máximo 3 livros requisitados. A data de devolução é-me apresentada. |
 | **Ator** | Leitor; Tempo (expiração) |
+| **Caso de uso** | UC14, UC24 |
 | **Descrição** | O leitor pede um livro na app; o sistema valida as condições, reserva um exemplar disponível para levantamento e indica a data de devolução. |
 | **Pré-condições** | O leitor tem sessão iniciada; o livro existe e tem pelo menos um exemplar que pode ser requisitado (RN-T.5). |
-| **Pós-condições** | Existe um empréstimo `Requisitado`; o exemplar passa a `Requisitado`; o leitor vê o prazo para levantar e a data prevista de devolução. |
 | **Origem** | Enunciado §2 e §5 (US12); CL-31, CL-32, CL-35, CL-40, CL-71 |
-
-**Cenário principal**
-1. No detalhe do livro (RF-10), o leitor escolhe "Requisitar".
-2. O sistema verifica, no servidor, as condições do leitor (RN-12.1 a RN-12.4).
-3. O sistema escolhe um exemplar disponível do livro e bloqueia-o para este pedido.
-4. O sistema cria o empréstimo `Requisitado` e muda o exemplar para `Requisitado`.
-5. O sistema calcula o prazo de levantamento e a data prevista de devolução.
-6. O sistema mostra ao leitor a confirmação, o prazo para levantar e a data prevista de devolução.
-
-**Cenários secundários**
-- **2.1** O leitor tem livros em atraso, multas por pagar ou já tem 3 livros: o sistema recusa e indica o motivo concreto.
-- **2.2** O leitor já tem um exemplar deste livro requisitado ou emprestado: o sistema recusa.
-- **3.1** Outro leitor ficou com o último exemplar no mesmo instante: o sistema informa que não há exemplares disponíveis e oferece "Reservar" (RF-16).
-- **6.1** Sem ligação à internet: o pedido não é feito e o sistema informa.
 
 **Regras de negócio**
 - **RN-12.1** O leitor não pode ter empréstimos em atraso.
@@ -62,8 +46,8 @@
 - **CA-12.4** Dado um leitor com 3 livros requisitados/emprestados, quando requisita, então o pedido é recusado com a mensagem "Atingiu o máximo de 3 livros".
 - **CA-12.5** Dado um livro com 1 único exemplar disponível, quando dois leitores o requisitam ao mesmo tempo, então exatamente um pedido é aceite e o outro recebe "Sem exemplares disponíveis" com a opção "Reservar".
 - **CA-12.6** Dada uma requisição não levantada, quando passam 48 horas, então, na execução seguinte da tarefa (no máximo 1 hora depois), a requisição fica `Cancelada` e o exemplar volta a `Disponível`.
-- **CA-12.8** Dado um livro com 2 exemplares `Disponível`, um em estado `Mau` e outro `Bom`, quando um leitor requisita, então o exemplar escolhido é o que está em estado `Bom`.
 - **CA-12.7** Dado um pedido feito diretamente à API com a data de devolução alterada, quando é processado, então a data guardada é a calculada pelo servidor.
+- **CA-12.8** Dado um livro com 2 exemplares `Disponível`, um em estado `Mau` e outro `Bom`, quando um leitor requisita, então o exemplar escolhido é o que está em estado `Bom`.
 
 ---
 
@@ -74,23 +58,10 @@
 | **Identificador** | RF-13 |
 | **User Story** | US13 — Como Leitor quero devolver um livro, para deixar de ser responsável por ele e ficar livre para requisitar outros. Se a devolução estiver atrasada, é calculada uma multa por cada dia de atraso. |
 | **Ator** | Bibliotecário (o leitor entrega o livro ao balcão) |
+| **Caso de uso** | UC20, UC21 |
 | **Descrição** | A devolução fica registada quando o bibliotecário confirma a receção do exemplar; o sistema calcula a multa, se houver atraso, e liberta o exemplar. |
 | **Pré-condições** | Existe um empréstimo `Emprestado` para o exemplar; o bibliotecário tem sessão iniciada. |
-| **Pós-condições** | O empréstimo fica `Devolvido` com a data de devolução; se houver atraso, existe uma multa `Por pagar`; o exemplar fica `Disponível`, `Guardado para reserva` ou, se tiver dano, `Fora de circulação`. |
 | **Origem** | Enunciado §2 e §5 (US13); CL-30, CL-33, CL-37, CL-39 |
-
-**Cenário principal**
-1. Ao balcão, o bibliotecário lê ou introduz o código do exemplar.
-2. O sistema encontra o empréstimo ativo desse exemplar.
-3. O bibliotecário confirma a devolução, indicando se o exemplar está danificado.
-4. O sistema calcula os dias de atraso e, se houver, cria a multa (RN-13.2).
-5. O sistema marca o empréstimo como `Devolvido` e muda o estado do exemplar (RN-13.4).
-6. O sistema mostra o resumo: data, dias de atraso e valor da multa.
-7. O sistema oferece ao leitor avaliar o livro (RF-18).
-
-**Cenários secundários**
-- **2.1** Não existe empréstimo ativo para esse código: o sistema avisa e não regista nada.
-- **3.1** O exemplar está danificado: segue-se o registo de dano (RF-14).
 
 **Regras de negócio**
 - **RN-13.1** A devolução só fica efetiva quando o bibliotecário a confirma. **(proposta, CL-33)**
@@ -117,22 +88,10 @@
 | **Identificador** | RF-14 |
 | **User Story** | US14 — Como Bibliotecário quero registar um dano num exemplar devolvido, com fotografias, retirando-o de circulação, para ter prova do estado em que foi devolvido e não o voltar a emprestar. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC22 |
 | **Descrição** | Durante a devolução, o bibliotecário regista o dano com descrição e fotografias; o exemplar sai de circulação. |
 | **Pré-condições** | O bibliotecário está a registar a devolução do exemplar (RF-13). |
-| **Pós-condições** | Existe um dano associado ao empréstimo, com 1 a 5 fotografias; o exemplar fica `Fora de circulação`. |
 | **Origem** | Enunciado §2 ("o bibliotecário regista o dano com fotografias e o exemplar é retirado de circulação"); §5 (US14); CL-38 |
-
-**Cenário principal**
-1. Na devolução, o bibliotecário indica "Exemplar danificado".
-2. O sistema pede a descrição e as fotografias.
-3. O bibliotecário escreve a descrição e tira ou escolhe as fotografias.
-4. O sistema comprime as fotografias e envia-as para o armazenamento privado de danos.
-5. O sistema regista o dano e muda o exemplar para `Fora de circulação`.
-6. O sistema conclui a devolução (RF-13, passo 4).
-
-**Cenários secundários**
-- **3.1** Nenhuma fotografia: o sistema não deixa avançar.
-- **4.1** Falha no envio de uma fotografia: o sistema tenta de novo e, se continuar a falhar, permite repetir sem perder os dados escritos.
 
 **Regras de negócio**
 - **RN-14.1** Entre 1 e 5 fotografias por dano. **(proposta)**
@@ -156,25 +115,10 @@
 | **Identificador** | RF-15 |
 | **User Story** | US15 — Como Leitor quero ver os meus empréstimos ativos e o meu histórico, e prolongar um empréstimo por mais 15 dias, desde que não esteja em atraso e não haja reservas para esse livro, para controlar os meus prazos e ter mais tempo para ler sem ir à biblioteca. |
 | **Ator** | Leitor |
+| **Caso de uso** | UC16, UC17 |
 | **Descrição** | O leitor vê os seus empréstimos (ativos e passados) e pode pedir o prolongamento de um empréstimo ativo. |
 | **Pré-condições** | O leitor tem sessão iniciada. |
-| **Pós-condições** | **Consulta:** nenhuma. **Prolongamento:** a data de devolução prevista aumenta 15 dias e o nº de prolongamentos aumenta 1. |
 | **Origem** | Enunciado §5 (US15); CL-34, CL-74 |
-
-**Cenário principal — consultar**
-1. O leitor abre "Os meus empréstimos".
-2. O sistema mostra os empréstimos ativos (título, capa, data de devolução, dias que faltam ou dias de atraso, multa estimada) e, noutro separador, o histórico.
-
-**Cenário principal — prolongar**
-1. Num empréstimo ativo, o leitor escolhe "Prolongar".
-2. O sistema valida as condições (RN-15.1 a RN-15.3) no servidor.
-3. O sistema soma 15 dias à data de devolução e mostra a nova data.
-
-**Cenários secundários**
-- **P2.1** O empréstimo está em atraso: o sistema recusa com "Empréstimo em atraso".
-- **P2.2** Há reservas para o livro: o sistema recusa com "Há leitores à espera deste livro".
-- **P2.3** O empréstimo já foi prolongado: o sistema recusa com "Já foi prolongado".
-- **C2.1** O leitor não tem empréstimos: o sistema mostra um estado vazio com ligação ao catálogo.
 
 **Regras de negócio**
 - **RN-15.1** Só se prolonga um empréstimo `Emprestado` que não esteja em atraso.
@@ -202,23 +146,10 @@
 | **Identificador** | RF-16 |
 | **User Story** | US16 — Como Leitor quero reservar um livro sem exemplares disponíveis, entrando numa lista de espera, para o conseguir assim que for devolvido. |
 | **Ator** | Leitor; Tempo (expiração) |
+| **Caso de uso** | UC15, UC24 |
 | **Descrição** | Quando todos os exemplares estão ocupados, o leitor entra numa lista de espera; quando um exemplar é devolvido, fica guardado para o 1.º da fila durante um prazo. |
 | **Pré-condições** | O leitor tem sessão iniciada; o livro não tem exemplares que possam ser requisitados (RN-T.5). |
-| **Pós-condições** | Existe uma reserva `Em espera` para o leitor, com a sua posição na fila. |
 | **Origem** | Enunciado §2 ("Quando todos os exemplares de um livro estão emprestados, os leitores podem reservá-lo e entrar numa lista de espera"); §5 (US16, US27); CL-36, CL-37, CL-75 |
-
-**Cenário principal**
-1. No detalhe do livro sem exemplares disponíveis, o leitor escolhe "Reservar".
-2. O sistema valida as condições (RN-16.1 a RN-16.3).
-3. O sistema cria a reserva `Em espera` e mostra a posição na fila.
-4. Quando um exemplar é devolvido (RF-13), o sistema muda a 1.ª reserva da fila para `Disponível para levantamento` e guarda o exemplar.
-5. O leitor levanta o livro dentro do prazo; o bibliotecário confirma o levantamento (RF-29), a reserva fica `Concluída` e é criado o empréstimo.
-
-**Cenários secundários**
-- **2.1** O livro tem exemplares disponíveis: o sistema não permite reservar e oferece "Requisitar".
-- **2.2** O leitor já tem uma reserva ou um empréstimo deste livro: o sistema recusa.
-- **5.1** O leitor não levanta dentro do prazo: a reserva fica `Expirada` (RN-T.4) e o exemplar passa ao seguinte da fila, ou fica `Disponível`.
-- **5.2** No levantamento, o leitor não cumpre as condições (RN-29.3): o levantamento é recusado e a reserva mantém-se disponível até ao fim do prazo.
 
 **Regras de negócio**
 - **RN-16.1** Só se reserva quando não há exemplares que possam ser requisitados (RN-T.5).
@@ -244,20 +175,10 @@
 | **Identificador** | RF-17 |
 | **User Story** | US17 — Como Leitor quero consultar e cancelar as minhas reservas, vendo a minha posição na fila, para saber quanto falta e libertar o lugar se já não quiser o livro. |
 | **Ator** | Leitor |
+| **Caso de uso** | UC18 |
 | **Descrição** | O leitor vê as suas reservas ativas com a posição na fila (ou o prazo para levantar) e pode cancelá-las. |
 | **Pré-condições** | O leitor tem sessão iniciada. |
-| **Pós-condições** | **Cancelar:** a reserva fica `Cancelada`; os leitores seguintes sobem uma posição; se a reserva estava disponível, o exemplar passa ao seguinte ou fica `Disponível`. |
 | **Origem** | Enunciado §5 (US17) |
-
-**Cenário principal**
-1. O leitor abre "As minhas reservas".
-2. O sistema mostra cada reserva com o livro, o estado e a posição na fila (ou o prazo para levantar, se estiver disponível).
-3. O leitor escolhe "Cancelar" numa reserva e confirma.
-4. O sistema cancela a reserva e atualiza a fila.
-
-**Cenários secundários**
-- **2.1** Sem reservas: o sistema mostra um estado vazio.
-- **3.1** O leitor desiste na confirmação: nada muda.
 
 **Regras de negócio**
 - **RN-17.1** A posição é calculada (nº de reservas `Em espera` do mesmo livro criadas antes + 1).
@@ -278,22 +199,10 @@
 | **Identificador** | RF-29 |
 | **User Story** | US-E3 — Como Bibliotecário quero confirmar o levantamento de um livro requisitado, para que o prazo de devolução comece a contar. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC19 |
 | **Descrição** | Quando o leitor vai buscar o livro, o bibliotecário confirma o levantamento; começa a contar o prazo de devolução. |
 | **Pré-condições** | Existe um empréstimo `Requisitado` (ou uma reserva `Disponível para levantamento`) do leitor, dentro do prazo. |
-| **Pós-condições** | O empréstimo fica `Emprestado`, com data de levantamento e data de devolução (levantamento + 15 dias); o exemplar fica `Emprestado`; se for uma reserva, a reserva fica `Concluída`. |
 | **Origem** | Enunciado §2; CL-31, CL-33 |
-
-**Cenário principal**
-1. O bibliotecário procura o leitor (RF-02/RF-03) ou lê o código do exemplar.
-2. O sistema mostra as requisições e as reservas por levantar do leitor.
-3. O bibliotecário confirma a entrega do exemplar.
-4. Se for uma reserva, o sistema verifica no servidor as condições do leitor (RN-29.3) e cria o empréstimo; a reserva fica `Concluída`.
-5. O sistema regista o levantamento e calcula a data de devolução.
-
-**Cenários secundários**
-- **2.1** A requisição ou a reserva expirou: não aparece (já foi cancelada ou expirada, RN-T.4).
-- **3.1** O exemplar entregue não é o que está guardado para o leitor: o sistema avisa e não confirma.
-- **4.1** O leitor não cumpre as condições: o sistema recusa e indica o motivo (ex.: "Tem multas por pagar"); a reserva mantém-se disponível até ao fim do prazo.
 
 **Regras de negócio**
 - **RN-29.1** A data de devolução = data de levantamento + prazo do Regulamento (15 dias). **(proposta, CL-31)**
@@ -315,9 +224,9 @@
 | **Identificador** | RF-30 |
 | **User Story** | US-E4 — Como Bibliotecário quero marcar uma multa como paga, para que o leitor volte a poder requisitar. |
 | **Ator** | Bibliotecário |
+| **Caso de uso** | UC23 |
 | **Descrição** | O bibliotecário regista que uma multa foi paga (o pagamento em si é feito por um componente de terceiros). |
 | **Pré-condições** | Existe uma multa `Por pagar`. |
-| **Pós-condições** | A multa fica `Paga`, com a data e o bibliotecário que a marcou. |
 | **Origem** | Enunciado §2 (Fora do âmbito); CL-73 |
 
 **Regras de negócio**
