@@ -2,7 +2,7 @@
 
 **Responsável:** Daniel Souza (Design) · **Revisor:** Diogo Santos · Diagrama e resumo: [README.md](README.md)
 
-**Formato.** As descrições seguem o formato dos slides *Requisitos e Modelação* do docente (exemplo *UC05 Comprar Produto*): **ator principal, pré-condições, pós-condição e requisitos**; **fluxo principal** numerado; e **fluxos alternativos** identificados pelo passo onde começam. Do Larman (*Applying UML and Patterns*, cap. 6) aproveitámos quatro regras:
+**Formato.** As descrições seguem o formato dos slides *Requisitos e Modelação* do docente (exemplo *UC05 Comprar Produto*): **ator principal, user story de origem, pré-condições, pós-condição e requisitos**; **fluxo principal** numerado; e **fluxos alternativos** identificados pelo passo onde começam. Do Larman (*Applying UML and Patterns*, cap. 6) aproveitámos quatro regras:
 
 - **Numeração dos alternativos:** `3a` é uma alternativa ao passo 3 e `*a` pode acontecer em qualquer passo. Cada alternativo diz primeiro a condição, de forma que o sistema a consiga detetar, e depois a resposta.
 - **Estilo curto e centrado na intenção:** os fluxos dizem *o que* o ator e o sistema fazem, não *como* (sem botões, ecrãs ou SQL).
@@ -22,9 +22,10 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Visitante (passa a Leitor) |
+| **User Story** | US-E1 |
 | **Pré-condições** | O visitante não tem sessão iniciada. |
 | **Pós-condição** | Conta criada com o papel Leitor, número de leitor único e consentimento registado com a data; sessão iniciada. |
-| **Requisitos** | RF-31 · RNF-F05, RNF-F06, RNF-U01 |
+| **Requisitos** | RF-31 · RNF-F04, RNF-F05, RNF-U01 |
 
 **Fluxo principal**
 1. O visitante pede para criar conta.
@@ -48,9 +49,10 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor, Bibliotecário |
+| **User Story** | US-E2 |
 | **Pré-condições** | O utilizador tem conta. |
 | **Pós-condição** | Sessão iniciada; o menu mostrado corresponde ao papel do utilizador. |
-| **Requisitos** | RF-32 · RNF-F04 |
+| **Requisitos** | RF-32 · RNF-F03 |
 
 **Fluxo principal**
 1. O utilizador indica o email e a palavra-passe.
@@ -72,6 +74,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US1 |
 | **Pré-condições** | O leitor tem sessão iniciada. |
 | **Pós-condição** | Dados, fotografia e géneros de interesse atualizados. |
 | **Requisitos** | RF-01 · RNF-F01, RNF-P01 |
@@ -96,6 +99,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US4 |
 | **Pré-condições** | O leitor tem sessão iniciada. |
 | **Pós-condição** | O leitor vê sugestões de livros dos seus géneros de interesse. |
 | **Requisitos** | RF-04 |
@@ -117,9 +121,10 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US5 |
 | **Pré-condições** | O leitor tem sessão iniciada. |
 | **Pós-condição** | Conta eliminada; dados pessoais e fotografia apagados; histórico e avaliações anonimizados; reservas canceladas; sessão terminada. |
-| **Requisitos** | RF-05 · RNF-F05, RNF-U07, RNF-R04 |
+| **Requisitos** | RF-05 · RNF-F04, RNF-U07, RNF-R03 |
 
 **Fluxo principal**
 1. O leitor pede para eliminar a conta.
@@ -143,6 +148,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US2 |
 | **Pré-condições** | O bibliotecário tem sessão iniciada. |
 | **Pós-condição** | O bibliotecário vê o detalhe do leitor. |
 | **Requisitos** | RF-02 · RNF-F01 |
@@ -161,13 +167,14 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US3 |
 | **Pré-condições** | O bibliotecário tem sessão iniciada. |
 | **Pós-condição** | O bibliotecário encontra o leitor pretendido. |
 | **Requisitos** | RF-03 · RNF-P01 |
 
 **Fluxo principal**
 1. O bibliotecário indica parte do nome, do telemóvel ou do email.
-2. O sistema mostra os leitores correspondentes, 20 por página.
+2. O sistema mostra os leitores correspondentes.
 3. O bibliotecário escolhe um leitor e o sistema mostra o seu detalhe (UC06).
 
 **Fluxos alternativos**
@@ -184,13 +191,14 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US11 |
 | **Pré-condições** | Nenhuma (o catálogo é público). |
 | **Pós-condição** | O leitor vê os livros que correspondem à pesquisa. |
-| **Requisitos** | RF-11 · RNF-F02, RNF-P01, RNF-P03, RNF-P05 |
+| **Requisitos** | RF-11 · RNF-F02, RNF-P01, RNF-P03, RNF-R06 |
 
 **Fluxo principal**
 1. O leitor indica parte do título ou do nome de um autor e/ou escolhe um género.
-2. O sistema mostra os livros correspondentes, 20 de cada vez, com capa em miniatura, título, autores e disponibilidade. A pesquisa ignora maiúsculas e acentos.
+2. O sistema mostra os livros correspondentes, com capa em miniatura, título, autores e disponibilidade. A pesquisa ignora maiúsculas e acentos.
 3. O leitor escolhe um livro e o sistema mostra o seu detalhe (UC09).
 
 **Fluxos alternativos**
@@ -206,6 +214,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor, Bibliotecário |
+| **User Story** | US10 |
 | **Pré-condições** | Nenhuma (o catálogo é público). |
 | **Pós-condição** | O utilizador vê o detalhe do livro. |
 | **Requisitos** | RF-10 · RNF-F02 |
@@ -227,9 +236,10 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US6 |
 | **Pré-condições** | O bibliotecário tem sessão iniciada. |
 | **Pós-condição** | Livro registado no catálogo com ISBN-13 único, título, género, pelo menos um autor e a origem de cada dado; ainda sem exemplares. |
-| **Requisitos** | RF-06 · RNF-U06, RNF-R05 |
+| **Requisitos** | RF-06 · RNF-U06, RNF-R04 |
 
 **Fluxo principal**
 1. O bibliotecário indica o ISBN.
@@ -259,9 +269,10 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário (através de UC10 ou UC12) · **ator secundário:** Catálogos bibliográficos |
+| **User Story** | US7 |
 | **Pré-condições** | Existe um ISBN válido. |
 | **Pós-condição** | Os campos encontrados ficam preenchidos, cada um com a fonte e a data de obtenção. |
-| **Requisitos** | RF-07 · RNF-R05, RNF-P04, RNF-S04, RNF-IF01 |
+| **Requisitos** | RF-07 · RNF-R04, RNF-P04, RNF-S04, RNF-IF01 |
 
 **Fluxo principal**
 1. O sistema envia o ISBN ao servidor.
@@ -285,6 +296,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US8 |
 | **Pré-condições** | O livro existe; o bibliotecário tem sessão iniciada. |
 | **Pós-condição** | Dados e/ou capa do livro atualizados, com a origem de cada campo. |
 | **Requisitos** | RF-08 · RNF-P01 |
@@ -309,6 +321,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US9 |
 | **Pré-condições** | O livro existe; o bibliotecário tem sessão iniciada. |
 | **Pós-condição** | Exemplar registado como `Disponível`, ou retirado de circulação com o motivo registado. |
 | **Requisitos** | RF-09 |
@@ -340,9 +353,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US12 |
 | **Pré-condições** | O leitor tem sessão iniciada; o livro tem exemplares disponíveis. |
 | **Pós-condição** | Requisição registada para um único exemplar, que passa a `Requisitado`; o leitor sabe até quando levantar e a data prevista de devolução. |
-| **Requisitos** | RF-12 · RNF-R01, RNF-R02, RNF-R03, RNF-R04, RNF-P06, RNF-U06 |
+| **Requisitos** | RF-12 · RNF-R01, RNF-R02, RNF-R03, RNF-P05, RNF-U06 |
 
 **Fluxo principal**
 1. O leitor escolhe um livro e pede para o requisitar.
@@ -368,9 +382,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US16 |
 | **Pré-condições** | O leitor tem sessão iniciada; o livro não tem exemplares disponíveis. |
 | **Pós-condição** | Reserva `Em espera` registada com a data e hora do pedido; o leitor vê a sua posição na fila. |
-| **Requisitos** | RF-16 · RNF-R03 |
+| **Requisitos** | RF-16 · RNF-R02 |
 
 **Fluxo principal**
 1. O leitor pede para reservar o livro.
@@ -393,9 +408,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US15 |
 | **Pré-condições** | O leitor tem sessão iniciada. |
 | **Pós-condição** | O leitor vê os seus empréstimos ativos e o histórico. |
-| **Requisitos** | RF-15 · RNF-F01, RNF-P05 |
+| **Requisitos** | RF-15 · RNF-F01, RNF-R06 |
 
 **Fluxo principal**
 1. O leitor pede para ver os seus empréstimos.
@@ -413,9 +429,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US15 |
 | **Pré-condições** | O leitor tem um empréstimo `Emprestado`. |
 | **Pós-condição** | Data prevista de devolução = data anterior + 15 dias; número de prolongamentos atualizado. |
-| **Requisitos** | RF-15 · RNF-R02, RNF-R03 |
+| **Requisitos** | RF-15 · RNF-R02 |
 
 **Fluxo principal**
 1. O leitor pede para prolongar um empréstimo ativo.
@@ -437,6 +454,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US17 |
 | **Pré-condições** | O leitor tem sessão iniciada. |
 | **Pós-condição** | O leitor vê as suas reservas; a reserva cancelada sai da fila. |
 | **Requisitos** | RF-17 · RNF-U07 |
@@ -458,6 +476,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US-E3 |
 | **Pré-condições** | O leitor tem uma requisição, ou uma reserva disponível, dentro do prazo. |
 | **Pós-condição** | Empréstimo e exemplar `Emprestado`; data prevista de devolução = levantamento + 15 dias; a reserva, se existir, fica `Concluída`. |
 | **Requisitos** | RF-29 · RNF-R02, RNF-IF03 |
@@ -484,9 +503,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário (o leitor entrega o livro ao balcão) |
+| **User Story** | US13 |
 | **Pré-condições** | Existe um empréstimo `Emprestado` do exemplar. |
 | **Pós-condição** | Empréstimo `Devolvido` com a data; multa registada se houve atraso; exemplar `Disponível`, guardado para o 1.º da fila de reservas ou fora de circulação. |
-| **Requisitos** | RF-13 · RNF-R02, RNF-R04 |
+| **Requisitos** | RF-13 · RNF-R02, RNF-R03 |
 
 **Fluxo principal**
 1. O bibliotecário indica o código do exemplar.
@@ -513,6 +533,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | — (passo do UC20) |
+| **User Story** | US13 |
 | **Pré-condições** | Uma devolução está a ser registada. |
 | **Pós-condição** | Se houve atraso, multa `Por pagar` do tipo `Atraso` associada ao empréstimo. |
 | **Requisitos** | RF-13 · RNF-R02, RNF-S05 |
@@ -536,9 +557,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US14 |
 | **Pré-condições** | Uma devolução está a ser registada (UC20). |
 | **Pós-condição** | Dano registado com descrição e 1 a 5 fotografias privadas; exemplar `Fora de circulação`. |
-| **Requisitos** | RF-14 · RNF-F01, RNF-P01, RNF-R04 |
+| **Requisitos** | RF-14 · RNF-F01, RNF-P01, RNF-R03 |
 
 **Fluxo principal**
 1. O bibliotecário indica que o exemplar está danificado.
@@ -562,6 +584,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US-E4 |
 | **Pré-condições** | O leitor tem uma multa `Por pagar`; o pagamento foi feito no componente de terceiros. |
 | **Pós-condição** | Multa `Paga`, com a data e o bibliotecário registados; o leitor deixa de estar bloqueado por multas. |
 | **Requisitos** | RF-30 |
@@ -583,9 +606,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Tempo |
+| **User Story** | US-E5 |
 | **Pré-condições** | Há requisições ou reservas disponíveis com o prazo de 48 h ultrapassado. |
 | **Pós-condição** | Requisições `Cancelado` e reservas `Expirada`; cada exemplar passa ao seguinte da fila ou fica `Disponível`. |
-| **Requisitos** | RF-12, RF-16 · RNF-R02, RNF-R04 |
+| **Requisitos** | RF-12, RF-16 · RNF-R02, RNF-R03 |
 
 **Fluxo principal**
 1. De hora a hora **(proposta)**, o sistema procura requisições e reservas fora de prazo (48 h corridas, na hora de Lisboa).
@@ -608,9 +632,10 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US18 |
 | **Pré-condições** | O leitor tem sessão iniciada e já devolveu este livro pelo menos uma vez. |
 | **Pós-condição** | Avaliação publicada (uma por leitor e por livro); média e número de avaliações do livro atualizados. |
-| **Requisitos** | RF-18 · RNF-R03 |
+| **Requisitos** | RF-18 · RNF-R02 |
 
 **Fluxo principal**
 1. O leitor pede para avaliar o livro, no fim da devolução ou no histórico.
@@ -635,6 +660,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US19 |
 | **Pré-condições** | O leitor tem uma avaliação do livro. |
 | **Pós-condição** | Avaliação alterada ou eliminada; média do livro recalculada. |
 | **Requisitos** | RF-19 |
@@ -657,6 +683,7 @@ Só o autor pode alterar ou eliminar a sua avaliação.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US21 |
 | **Pré-condições** | O leitor tem sessão iniciada; a avaliação é de outro leitor. |
 | **Pós-condição** | Marcação registada (uma por leitor e por avaliação); contador "útil" atualizado. |
 | **Requisitos** | RF-21 |
@@ -678,13 +705,14 @@ Só o autor pode alterar ou eliminar a sua avaliação.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US20 |
 | **Pré-condições** | Nenhuma (as avaliações publicadas são públicas). |
 | **Pós-condição** | O leitor vê a média, o número de avaliações e os comentários publicados. |
 | **Requisitos** | RF-20 · RNF-F02, RNF-P01 |
 
 **Fluxo principal**
 1. No detalhe do livro (UC09), o leitor pede para ver as avaliações.
-2. O sistema mostra a média, o número de avaliações e os comentários publicados, paginados.
+2. O sistema mostra a média, o número de avaliações e os comentários publicados.
 3. O leitor ordena por "Mais recentes" ou "Mais úteis".
 
 **Fluxos alternativos**
@@ -699,6 +727,7 @@ Comentários ocultos ou removidos não aparecem.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor, Bibliotecário |
+| **User Story** | US22 |
 | **Pré-condições** | Nenhuma. |
 | **Pós-condição** | O utilizador vê os 5 livros mais bem avaliados no período (e género) escolhido. |
 | **Requisitos** | RF-22 |
@@ -720,6 +749,7 @@ Comentários ocultos ou removidos não aparecem.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US-E6 |
 | **Pré-condições** | O comentário está publicado e não é do próprio leitor. |
 | **Pós-condição** | Denúncia `Pendente` registada; com 3 denúncias, o comentário fica oculto até ser revisto. |
 | **Requisitos** | RF-28 |
@@ -742,9 +772,10 @@ Comentários ocultos ou removidos não aparecem.
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Bibliotecário |
+| **User Story** | US-E6 |
 | **Pré-condições** | Há denúncias pendentes. |
 | **Pós-condição** | Comentário mantido (`Publicado`) ou `Removido`; denúncias `Resolvida`. |
-| **Requisitos** | RF-28 · RNF-F04 |
+| **Requisitos** | RF-28 · RNF-F03 |
 
 **Fluxo principal**
 1. O bibliotecário pede a lista de comentários denunciados.
@@ -771,6 +802,7 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor, Bibliotecário · **ator secundário:** Serviço de notificações (FCM) |
+| **User Story** | US23 |
 | **Pré-condições** | O utilizador autorizou notificações no dispositivo. |
 | **Pós-condição** | O utilizador recebe a notificação e consegue abrir o ecrã a que se refere. |
 | **Requisitos** | RF-23 · RNF-IF02 |
@@ -792,6 +824,7 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Leitor |
+| **User Story** | US24 |
 | **Pré-condições** | O leitor tem sessão iniciada. |
 | **Pós-condição** | Preferências guardadas; os envios seguintes respeitam-nas. |
 | **Requisitos** | RF-24 |
@@ -808,6 +841,7 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 | Ator e condições | |
 |---|---|
 | **Ator principal** | — (sistema, após UC19 e UC20) |
+| **User Story** | US25 |
 | **Pré-condições** | O leitor tem o tipo Empréstimos ativo. |
 | **Pós-condição** | O leitor é notificado do empréstimo (com a data de devolução) ou da devolução (com a multa, se existir). |
 | **Requisitos** | RF-25 |
@@ -824,6 +858,7 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Tempo |
+| **User Story** | US26 |
 | **Pré-condições** | O leitor tem o tipo Lembretes ativo. |
 | **Pós-condição** | Cada aviso é enviado uma vez por empréstimo e por data de devolução (depois de um prolongamento, há novo lembrete). |
 | **Requisitos** | RF-26 |
@@ -841,6 +876,7 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 | Ator e condições | |
 |---|---|
 | **Ator principal** | Tempo |
+| **User Story** | US27 |
 | **Pré-condições** | O leitor tem o tipo Reservas ativo. |
 | **Pós-condição** | O leitor sabe que pode levantar o livro e quando a reserva expira. |
 | **Requisitos** | RF-27 |
