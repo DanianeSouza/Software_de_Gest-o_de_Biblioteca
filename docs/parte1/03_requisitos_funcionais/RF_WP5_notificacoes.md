@@ -8,11 +8,9 @@
 
 **Plataformas:** as notificações no iPhone exigem uma conta Apple Developer paga. Como o grupo não a tem, o bónus é feito para **Android e web**. No iPhone, a app funciona na mesma e as notificações ficam na lista dentro da app (RN-23.3).
 
-**Tarefas agendadas no servidor** (pg_cron, hora de Lisboa, RNF-R07):
+**Tarefas agendadas no servidor** (pg_cron, hora de Lisboa, RNF-R02):
 - **diária, às 10h00:** lembretes e avisos de atraso (RF-26);
 - **de hora a hora:** avisos de reserva perto de expirar (RF-27), na mesma tarefa que trata as expirações do WP#3 (RN-T.4).
-
-**Numeração dos cenários secundários:** o número indica o passo do cenário principal onde acontece (ex.: 2.1 = alternativa ao passo 2).
 
 ---
 
@@ -23,23 +21,10 @@
 | **Identificador** | RF-23 |
 | **User Story** | US23 — Como Leitor ou Bibliotecário quero receber notificações no meu telemóvel, mesmo com a app fechada, e ao tocar numa notificação abrir o ecrã a que ela se refere, para saber logo o que mudou sem ter de abrir a app. |
 | **Ator** | Leitor; Serviço de notificações (FCM) |
+| **Caso de uso** | UC32 |
 | **Descrição** | O sistema envia notificações para os dispositivos do leitor, mesmo com a app fechada; ao tocar, a app abre o ecrã a que a notificação se refere. |
 | **Pré-condições** | O leitor iniciou sessão no dispositivo e autorizou notificações. |
-| **Pós-condições** | A notificação é mostrada no dispositivo e fica também na lista de notificações da app (RN-23.3). |
 | **Origem** | Enunciado §5 (US23); §3 (FCM); CL-61, CL-62 |
-
-**Cenário principal**
-1. Ao iniciar sessão, a app regista o token FCM do dispositivo no servidor.
-2. Acontece um evento que gera notificação (RF-25, RF-26 ou RF-27).
-3. O servidor guarda a notificação e envia-a pelo FCM para todos os dispositivos do leitor.
-4. O dispositivo mostra a notificação, mesmo com a app fechada.
-5. O leitor toca na notificação e a app abre o ecrã respetivo (ex.: detalhe do empréstimo).
-
-**Cenários secundários**
-- **1.1** O leitor recusou a permissão de notificações no telemóvel: a app continua a funcionar, as notificações ficam só na lista da app e as definições da app explicam como ativar.
-- **3.1** O FCM responde que um token é inválido (ex.: sessão terminada sem rede, app desinstalada): o servidor apaga esse token e não volta a usá-lo.
-- **3.2** O leitor tem a sessão iniciada em dois dispositivos: os dois recebem a notificação.
-- **5.1** O ecrã de destino já não existe (ex.: reserva cancelada): a app abre a lista de notificações.
 
 **Regras de negócio**
 - **RN-23.1** O dispositivo regista o seu token FCM ao iniciar sessão e remove-o ao terminar sessão.
@@ -68,20 +53,10 @@
 | **Identificador** | RF-24 |
 | **User Story** | US24 — Como Leitor quero escolher que tipos de notificação recebo (empréstimos, lembretes, reservas), para só receber os avisos que me interessam. |
 | **Ator** | Leitor |
+| **Caso de uso** | UC33 |
 | **Descrição** | O leitor ativa ou desativa cada tipo de notificação; o servidor respeita a escolha antes de enviar. |
 | **Pré-condições** | O leitor tem sessão iniciada. |
-| **Pós-condições** | As preferências ficam guardadas no servidor e valem para todos os dispositivos do leitor. |
 | **Origem** | Enunciado §5 (US24) |
-
-**Cenário principal**
-1. O leitor abre "Definições de notificações".
-2. O sistema mostra os três tipos, cada um com o seu interruptor.
-3. O leitor ativa ou desativa um tipo.
-4. O sistema guarda a escolha no servidor.
-
-**Cenários secundários**
-- **3.1** O leitor desativa "Reservas": o sistema avisa que pode perder a vez se não souber que o livro está disponível e pede confirmação.
-- **4.1** Sem ligação à internet: o sistema não altera a preferência e informa.
 
 **Regras de negócio**
 - **RN-24.1** Três tipos, ativos por defeito: Empréstimos (RF-25), Lembretes (RF-26), Reservas (RF-27).
@@ -102,18 +77,10 @@
 | **Identificador** | RF-25 |
 | **User Story** | US25 — Como Leitor quero ser notificado quando me é emprestado um livro, com a data de devolução, e quando a devolução é registada, com o resumo e a multa, se existir, para ter um comprovativo de cada movimento. |
 | **Ator** | Sistema; Serviço de notificações (FCM) |
+| **Caso de uso** | UC34 |
 | **Descrição** | Quando o bibliotecário confirma um levantamento (RF-29) ou uma devolução (RF-13), o servidor envia ao leitor uma notificação com os dados desse movimento. |
 | **Pré-condições** | O leitor tem o tipo "Empréstimos" ativo (RF-24). |
-| **Pós-condições** | O leitor recebe a notificação; a notificação fica na lista da app. |
 | **Origem** | Enunciado §2 e §5 (US25) |
-
-**Cenário principal**
-1. O bibliotecário confirma um levantamento ou uma devolução.
-2. Na mesma operação do servidor, é criada a notificação com o destino (detalhe do empréstimo).
-3. O servidor envia a notificação (RF-23).
-
-**Cenários secundários**
-- **3.1** O envio pelo FCM falha: a notificação fica na lista da app e o envio é tentado de novo uma vez.
 
 **Regras de negócio**
 - **RN-25.1** A notificação é criada pelo servidor, a partir dos dados gravados (data de devolução, dias de atraso, valor da multa), e nunca pela app.
@@ -135,22 +102,13 @@
 | **Identificador** | RF-26 |
 | **User Story** | US26 — Como Leitor quero ser lembrado um dia antes da data de devolução e avisado no primeiro dia de atraso, para não pagar multas por esquecimento. |
 | **Ator** | Tempo; Serviço de notificações (FCM) |
+| **Caso de uso** | UC35 |
 | **Descrição** | Uma tarefa diária no servidor envia um lembrete na véspera da data de devolução e um aviso no 1.º dia de atraso. |
 | **Pré-condições** | O leitor tem o tipo "Lembretes" ativo (RF-24). |
-| **Pós-condições** | Cada lembrete e cada aviso é enviado uma vez por empréstimo e por data de devolução. |
 | **Origem** | Enunciado §2 e §5 (US26); CL-60 |
 
-**Cenário principal**
-1. Às 10h00 (hora de Lisboa), a tarefa diária procura os empréstimos `Emprestado` com devolução amanhã e os que tinham devolução ontem e continuam por devolver.
-2. Para cada um ainda não avisado para essa data de devolução, o servidor cria e envia o lembrete ou o aviso (RF-23).
-3. O servidor regista que o aviso foi enviado.
-
-**Cenários secundários**
-- **1.1** O empréstimo foi prolongado (RF-15): a data de devolução mudou e há um novo lembrete para a nova data.
-- **1.2** O livro foi devolvido antes da hora da tarefa: não é enviado nada.
-
 **Regras de negócio**
-- **RN-26.1** A tarefa corre diariamente às 10h00, hora de Lisboa, também nos dias de mudança de hora (RNF-R07). **(proposta, CL-60)**
+- **RN-26.1** A tarefa corre diariamente às 10h00, hora de Lisboa, também nos dias de mudança de hora (RNF-R02). **(proposta, CL-60)**
 - **RN-26.2** Lembrete: empréstimos com devolução amanhã. Aviso: empréstimos cuja data de devolução foi ontem e que continuam por devolver.
 - **RN-26.3** Cada lembrete e cada aviso é enviado uma vez por empréstimo e por data de devolução: depois de um prolongamento, o leitor recebe o lembrete da nova data.
 
@@ -170,19 +128,10 @@
 | **Identificador** | RF-27 |
 | **User Story** | US27 — Como Leitor quero ser notificado quando a disponibilidade de um livro que reservei muda (quando fica disponível para levantamento e 12 horas antes de a reserva expirar), para não perder a minha vez. |
 | **Ator** | Tempo; Serviço de notificações (FCM) |
+| **Caso de uso** | UC36 |
 | **Descrição** | O leitor é avisado quando a sua reserva fica disponível para levantamento e quando faltam 12 horas para expirar. |
 | **Pré-condições** | O leitor tem o tipo "Reservas" ativo (RF-24) e uma reserva ativa. |
-| **Pós-condições** | O leitor sabe que pode levantar o livro e até quando. |
 | **Origem** | Enunciado §5 (US27); CL-37 |
-
-**Cenário principal**
-1. Uma reserva do leitor passa a `Disponível para levantamento`: por uma devolução, pela expiração ou cancelamento da reserva anterior (WP#3) ou por um exemplar voltar a circulação (WP#2).
-2. O servidor envia de imediato a notificação, com a hora limite de levantamento.
-3. De hora a hora, a tarefa agendada procura as reservas disponíveis cujo prazo termina nas próximas 12 horas e que ainda não foram avisadas.
-4. O servidor envia o aviso de que a reserva vai expirar.
-
-**Cenários secundários**
-- **3.1** O livro já foi levantado ou a reserva foi cancelada: o aviso não é enviado.
 
 **Regras de negócio**
 - **RN-27.1** Quando a reserva passa a `Disponível para levantamento` (RF-16), o leitor é notificado de imediato.
