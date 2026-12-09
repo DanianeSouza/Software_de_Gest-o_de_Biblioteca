@@ -1,8 +1,10 @@
 # Requisitos funcionais
 
-Cada requisito funcional tem: **identificador, ator, descrição, pré-condições, regras de negócio e critérios de aceitação verificáveis** (Enunciado, secção 4.1). Derivam das user stories da Parte 2 e das [clarificações com o cliente](../05_clarificacoes_cliente/clarificacoes.md).
+Cada requisito funcional tem: **identificador, ator, descrição, pré-condições, regras de negócio e critérios de aceitação verificáveis** (Enunciado, secção 4.1), mais a user story e o caso de uso de onde vem. Derivam das user stories da Parte 2 e das [clarificações com o cliente](../05_clarificacoes_cliente/clarificacoes.md).
 
-Cada RF tem um código, um ator e uma frase verificável, como nos slides *Requisitos e Modelação* do docente; os critérios de aceitação usam o formato Dado / Quando / Então. Os casos de uso correspondentes estão descritos na [secção 3 do SRS](../../SRS.md#3-casos-de-uso-e-funcionalidades-do-sistema).
+Cada RF tem um código, um ator e uma frase verificável, como nos slides *Requisitos e Modelação* do docente; os critérios de aceitação usam o formato Dado / Quando / Então.
+
+**RF e casos de uso não se repetem** (revisão do professor, 08/12/2026): o fluxo passo a passo (principal e alternativos) está só na [descrição do caso de uso](../02_casos_de_uso/descricoes_casos_de_uso.md) indicado na linha **Caso de uso** de cada RF. O RF fica com o que o caso de uso não tem: as **regras de negócio** e os **critérios de aceitação**.
 
 **Numeração:** `RF-xx` = número da US (RF-01 ↔ US1, …, RF-27 ↔ US27). Os RF-28 a RF-32 vêm do texto do enunciado, sem US própria (ver [user stories derivadas](../00_user_stories/user_stories.md)): RF-28 denúncia e moderação · RF-29 confirmar levantamento · RF-30 marcar multa como paga · RF-31 registar-se · RF-32 iniciar sessão.
 **Regras de negócio:** `RN-xx.n` · **Critérios de aceitação:** `CA-xx.n`
