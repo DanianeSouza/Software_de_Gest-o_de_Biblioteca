@@ -4,6 +4,7 @@
 
 Diagrama de classes **conceptual** em UML: conceitos, atributos, associações e multiplicidades, **sem detalhes de implementação** (sem chaves, sem tipos de dados, sem tecnologia) (Enunciado, secção 4.1).
 
+> **v4 (08/12/2026)** — revisão do professor: sem a classe abstrata Utilizador; o Regulamento passa a estar ligado ao Empréstimo.
 > **v3 (29/11/2026)** — segue os slides *Requisitos e Modelação* do professor Carlos Alves: sem cores, atributos só com o nome, associações com nome, **sentido de leitura (▸)** e multiplicidades. Layout reorganizado para nenhuma linha se cruzar.
 > **v2 (24/11/2026)** — refeito no formato pedido pelo professor Carlos Alves (CL-81). Baseado nas propostas do grupo em [análise das regras em falta](../05_clarificacoes_cliente/analise_regras_em_falta.md); pode mudar com as respostas do cliente.
 
@@ -22,7 +23,7 @@ Como dizem os slides: o modelo mostra os **conceitos do negócio**, não o softw
    - `atributo [0..1]` atributo opcional
    - `atributo [1..5]` / `[0..*]` atributo multivalor
    - `/ atributo` atributo **derivado** (calculado, não é guardado)
-3. **Definir as relações** — associações com nome e sentido de leitura (ex.: *Leitor requisita ▸ Empréstimo*), composições (◆) e a generalização Utilizador → Leitor / Bibliotecário.
+3. **Definir as relações** — associações com nome e sentido de leitura (ex.: *Leitor requisita ▸ Empréstimo*) e composições (◆).
 4. **Definir as multiplicidades** — em todas as associações (ex.: `1`, `0..1`, `0..*`, `1..*`).
 
 ## Enumerações
@@ -56,12 +57,12 @@ Conjuntos fixos de valores, ligados à classe que os usa por uma **seta a tracej
 
 | # | Decisão | Justificação | Origem |
 |---|---|---|---|
-| D1 | **Utilizador** abstrato, especializado em **Leitor** e **Bibliotecário** | Partilham nome e email; têm funcionalidades diferentes | Enunciado §3 (funcionalidades por papel) |
+| D1 | **Leitor** e **Bibliotecário** como conceitos separados, cada um com nome e email; sem a classe abstrata Utilizador | O modelo de domínio só tem conceitos do negócio; "utilizador" é um conceito de software (contas e papéis), que fica para o desenho | Revisão do professor (08/12/2026); Enunciado §3 |
 | D2 | **Exemplar** separado de **Livro** (composição: o livro tem 0..* exemplares) | O exemplar tem código próprio e estado próprio; é o alvo da requisição | Enunciado §2 |
 | D3 | O Exemplar tem dois estados: **conservação** e **circulação** | Onde está o exemplar é diferente de como está fisicamente | Análise 1.1 (CL-25, CL-70) |
 | D4 | **OrigemDoDado** compõe o Livro e liga à **FonteBibliográfica** | "indicar de onde veio cada dado"; novas fontes no futuro | Enunciado §2; CL-21, CL-22 |
 | D5 | **Multa** (0..2) e **Dano** (0..1) em composição com o **Empréstimo** | Só existem no contexto de um empréstimo; criados na devolução. Um empréstimo pode ter no máximo uma multa de cada tipo (Atraso e Dano) | US13, US14; CL-38 |
-| D6 | **Regulamento** com prazos, valores e limites | Regras iguais para todos e configuráveis | Enunciado §2; análise 3.1 |
+| D6 | **Regulamento** com prazos, valores e limites, em vigor a partir de uma data (`dataInício`); cada **Empréstimo** *segue ▸* 1 Regulamento | Regras iguais para todos e configuráveis. Se o bibliotecário mudar uma regra, os empréstimos já feitos continuam com as regras em vigor quando foram requisitados | Enunciado §2; análise 3.1; revisão do professor (08/12/2026) |
 | D7 | **Denúncia** e **MarcaçãoÚtil** em composição com a **Avaliação** | Só fazem sentido associadas a uma avaliação | Enunciado §2; US21 |
 | D8 | Uma avaliação por leitor e por livro | Não inflacionar a média; a US19 permite alterar | CL-50 |
 | D9 | Bibliotecário 0..1 → Empréstimo ("confirma") | O bibliotecário confirma levantamento e devolução | CL-33 |

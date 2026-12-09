@@ -1,6 +1,8 @@
 # Base de dados
 
-## Modelo relacional de dados (v1)
+## Modelo relacional de dados (v2)
+
+> **v2 (08/12/2026)** — revisão do professor: o `regulamento` passa a estar ligado aos empréstimos (`emprestimos.regulamento_id`).
 
 Derivado do [modelo de domínio](../parte1/01_modelo_dominio/README.md), com PK/FK e notação pé de galinha (slides *Requisitos e Modelação*, secção ERD). É a base do **CARD 17**; será revisto pelo Guilherme (Base de Dados) e pelo Diogo (Segurança) depois das respostas do cliente.
 
@@ -18,7 +20,7 @@ Derivado do [modelo de domínio](../parte1/01_modelo_dominio/README.md), com PK/
 | BD4 | Tabelas intermédias `livro_autores`, `interesses`, `marcacoes_util` | Resolvem as relações N:N (N:M → tabela, como nos slides do docente) |
 | BD5 | `danos.emprestimo_id` único; `multas` com único (`emprestimo_id`, `tipo`) | No máximo um dano e uma multa de cada tipo por empréstimo |
 | BD6 | Imagens só como caminho (`*_path`) | Ficheiros no Supabase Storage (capas públicas; fotografias de leitores e danos privadas) |
-| BD7 | Tabela `regulamento` com os valores das regras | Prazos e multas iguais para todos e alteráveis sem nova versão da app |
+| BD7 | Tabela `regulamento` com uma linha por versão das regras (`data_inicio`); cada empréstimo guarda a versão que segue (`emprestimos.regulamento_id`) | Prazos e multas iguais para todos e alteráveis sem nova versão da app; uma mudança de regra não altera os empréstimos já feitos |
 | BD8 | Restrição: um único empréstimo ativo por exemplar | Impede o duplo empréstimo mesmo com pedidos simultâneos |
 
 ## Normalização
