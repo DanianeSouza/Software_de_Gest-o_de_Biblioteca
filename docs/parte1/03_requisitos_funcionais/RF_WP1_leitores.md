@@ -2,7 +2,7 @@
 
 **Responsável:** Diogo Santos · **Revisor:** Daniel Souza
 
-> Regras marcadas com **(proposta)** dependem de uma clarificação ainda sem resposta do cliente (ver [clarificações](../05_clarificacoes_cliente/clarificacoes.md) e [análise das regras em falta](../05_clarificacoes_cliente/analise_regras_em_falta.md)).
+> Atualizado a 11/12/2026 com as [respostas do cliente](../05_clarificacoes_cliente/clarificacoes.md). O que ficou ao critério do grupo está marcado como **(decisão do grupo)**.
 
 **Conceitos usados** (ver [modelo de domínio](../01_modelo_dominio/README.md)): Leitor, Bibliotecário, Género (interesses).
 
@@ -23,17 +23,18 @@
 | **Origem** | Enunciado §2 (RGPD); CL-01, CL-02, CL-10, CL-77 |
 
 **Regras de negócio**
-- **RN-31.1** O leitor regista-se sozinho na app. **(proposta, CL-01)**
-- **RN-31.2** O número de leitor é gerado automaticamente, sequencial e único (ex.: `L000123`). **(proposta, CL-02)**
-- **RN-31.3** Dados obrigatórios: nome, email, telemóvel, data de nascimento; fotografia opcional. **(proposta, CL-10, CL-15)**
+- **RN-31.1** O leitor regista-se sozinho na app. *(CL-01)*
+- **RN-31.2** O número de leitor é gerado automaticamente, sequencial e único (ex.: `L000123`). **(decisão do grupo, CL-02)**
+- **RN-31.3** Dados obrigatórios: nome, email, telemóvel, data de nascimento; fotografia opcional. *(CL-10, CL-15)*
 - **RN-31.4** O consentimento é explícito e fica guardado com a data.
 - **RN-31.5** O registo cria sempre o papel Leitor; um utilizador nunca escolhe ser bibliotecário.
+- **RN-31.6** Não há verificação de idade: os menores também podem criar conta. A data de nascimento é só informativa. *(CL-77)*
 
 **Critérios de aceitação**
 - **CA-31.1** Dado um visitante com dados válidos que aceita a política, quando cria a conta, então fica com sessão iniciada e um número de leitor único.
 - **CA-31.2** Dado um email já usado, quando tenta criar conta, então o sistema mostra "Email já registado".
 - **CA-31.3** Dado um pedido à API com `papel = bibliotecário`, quando a conta é criada, então o papel guardado é Leitor.
-- **CA-31.4** Dada uma data de nascimento com menos de 13 anos, quando tenta criar conta, então o registo não é feito e é mostrada a indicação para ir à biblioteca.
+- **CA-31.4** Dada uma data de nascimento de uma criança de 10 anos, quando cria conta, então a conta é criada como qualquer outra.
 
 ---
 
@@ -74,7 +75,7 @@
 
 **Regras de negócio**
 - **RN-01.1** O leitor não pode alterar o seu número de leitor nem o seu papel.
-- **RN-01.2** Interesses = géneros do catálogo, escolha múltipla. **(proposta, CL-11)**
+- **RN-01.2** Interesses = géneros do catálogo, escolha múltipla. *(CL-11)*
 - **RN-01.3** A fotografia é comprimida antes do envio e só é visível pelo próprio e pelos bibliotecários.
 - **RN-01.4** Formatos de fotografia: JPG, PNG ou WebP.
 
@@ -146,13 +147,13 @@
 | **Origem** | Enunciado §5 (US4); CL-11, CL-12 |
 
 **Regras de negócio**
-- **RN-04.1** Sugestões = livros dos géneros de interesse, excluindo os que o leitor já requisitou. **(proposta, CL-12)**
-- **RN-04.2** Ordenadas pela classificação média (WP#4) e depois pelo número de avaliações; máximo 10. **(proposta)**
+- **RN-04.1** Sugestões = livros dos géneros de interesse, excluindo os que o leitor já teve emprestados. *(CL-12)*
+- **RN-04.2** Ordenadas pela classificação média (WP#4) e depois pelo número de avaliações; máximo 10. *(CL-12)*
 - **RN-04.3** Sem interesses definidos, o sistema mostra o Top 5 geral e convida a escolher interesses.
 
 **Critérios de aceitação**
 - **CA-04.1** Dado um leitor com o interesse "Policial", quando abre as sugestões, então só vê livros policiais.
-- **CA-04.2** Dado que o leitor já requisitou "Livro X" (policial), quando abre as sugestões, então "Livro X" não aparece.
+- **CA-04.2** Dado que o leitor já teve emprestado "Livro X" (policial), quando abre as sugestões, então "Livro X" não aparece.
 - **CA-04.3** Dado um leitor sem interesses, quando abre as sugestões, então vê o Top 5 geral e a ligação para escolher interesses.
 
 ---
@@ -170,12 +171,13 @@
 | **Origem** | Enunciado §2 (RGPD) e §5 (US5); CL-13, CL-14 |
 
 **Regras de negócio**
-- **RN-05.1** Não pode eliminar a conta com empréstimos ativos, requisições por levantar ou multas por pagar. **(proposta, CL-13)**
-- **RN-05.2** Dados pessoais e fotografia são apagados; histórico de empréstimos e avaliações ficam associados a "Leitor anónimo". **(proposta, CL-14)**
+- **RN-05.1** Pelo RGPD a conta tem de poder ser eliminada, mas não enquanto o leitor tiver livros por devolver ou multas por pagar. *(CL-13)*
+- **RN-05.2** Dados pessoais e fotografia são apagados; histórico de empréstimos e avaliações ficam associados a "Leitor anónimo": não é razoável estes dados deixarem de existir. *(CL-14)*
 - **RN-05.3** A eliminação é feita no servidor (inclui apagar a conta de autenticação) e não pode ser desfeita.
 
 **Critérios de aceitação**
 - **CA-05.1** Dado um leitor sem pendências, quando confirma a eliminação, então deixa de conseguir iniciar sessão e o seu nome, email, telemóvel e fotografia deixam de existir na base de dados.
 - **CA-05.2** Dado um leitor com um empréstimo ativo, quando tenta eliminar a conta, então o sistema recusa e mostra o empréstimo pendente.
 - **CA-05.3** Dado um leitor eliminado que tinha avaliado um livro, quando outro leitor vê as avaliações, então a avaliação aparece como "Leitor anónimo".
+- **CA-05.5** Dado um leitor com uma multa `Por pagar`, quando tenta eliminar a conta, então o sistema recusa e mostra a multa.
 - **CA-05.4** Dado um leitor eliminado com uma reserva, quando a conta é eliminada, então a reserva fica `Cancelada` e a fila é atualizada.

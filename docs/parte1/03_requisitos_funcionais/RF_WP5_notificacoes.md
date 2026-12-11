@@ -2,15 +2,16 @@
 
 **Responsável:** Todos (a distribuir) · **Revisora:** Daniane Souza
 
-> Só é implementado se o grupo decidir fazer o bónus (CARD 10). Regras marcadas com **(proposta)** dependem de uma clarificação ainda sem resposta do cliente.
+> Só é implementado se o grupo decidir fazer o bónus (CARD 10). Atualizado a 11/12/2026 com as [respostas do cliente](../05_clarificacoes_cliente/clarificacoes.md); o que ficou ao critério do grupo está marcado como **(decisão do grupo)**.
 
 **Contexto técnico:** as notificações são enviadas através do **Firebase Cloud Messaging (FCM)** (enunciado §3). Os envios são feitos no servidor (Edge Functions e tarefas agendadas), nunca pela app.
 
 **Plataformas:** as notificações no iPhone exigem uma conta Apple Developer paga. Como o grupo não a tem, o bónus é feito para **Android e web**. No iPhone, a app funciona na mesma e as notificações ficam na lista dentro da app (RN-23.3).
 
-**Tarefas agendadas no servidor** (pg_cron, hora de Lisboa, RNF-R02):
-- **diária, às 10h00:** lembretes e avisos de atraso (RF-26);
-- **de hora a hora:** avisos de reserva perto de expirar (RF-27), na mesma tarefa que trata as expirações do WP#3 (RN-T.4).
+**Tarefa agendada no servidor** (pg_cron, hora de Portugal, RNF-R02):
+- **diária, às 10h00:** lembretes e avisos de atraso (RF-26).
+
+O aviso de reserva (RF-27) não precisa de tarefa agendada: é enviado no momento em que a reserva passa a empréstimo (RF-29).
 
 ---
 
@@ -29,11 +30,11 @@
 **Regras de negócio**
 - **RN-23.1** O dispositivo regista o seu token FCM ao iniciar sessão e remove-o ao terminar sessão.
 - **RN-23.2** Cada notificação leva o destino (ex.: detalhe do empréstimo X); ao tocar, a app abre esse ecrã.
-- **RN-23.3** Todas as notificações ficam também numa lista dentro da app (útil na web, no iPhone e com notificações desligadas). **(proposta, CL-62)**
+- **RN-23.3** Todas as notificações ficam também numa lista dentro da app (útil na web, no iPhone e com notificações desligadas). **(decisão do grupo, CL-62)**
 - **RN-23.4** Um utilizador pode ter vários dispositivos, cada um com o seu token. Os tokens que o FCM devolve como inválidos são apagados pelo servidor.
 - **RN-23.5** Cada utilizador só lê as suas notificações e os seus tokens (RLS; RNF-F01, RNF-F03).
-- **RN-23.6** O texto mostrado no telemóvel (incluindo o ecrã de bloqueio) não inclui o título do livro, porque o histórico de leituras é privado (RNF-F01). O título aparece só dentro da app. **(proposta)**
-- **RN-23.7** Nesta versão, só o leitor recebe notificações. A US23 refere também o Bibliotecário, mas o enunciado não define nenhuma notificação para ele (as US24 a US27 são todas do leitor); fica como trabalho futuro. **(proposta)**
+- **RN-23.6** O texto mostrado no telemóvel (incluindo o ecrã de bloqueio) não inclui o título do livro, porque o histórico de leituras é privado (RNF-F01). O título aparece só dentro da app. **(decisão do grupo)**
+- **RN-23.7** Nesta versão, só o leitor recebe notificações. A US23 refere também o Bibliotecário, mas o enunciado não define nenhuma notificação para ele (as US24 a US27 são todas do leitor); fica como trabalho futuro. **(decisão do grupo, CL-61)**
 
 **Critérios de aceitação**
 - **CA-23.1** Dada a app fechada num telemóvel Android, quando é enviada uma notificação ao leitor, então ela aparece no telemóvel.
@@ -78,18 +79,18 @@
 | **User Story** | US25 — Como Leitor quero ser notificado quando me é emprestado um livro, com a data de devolução, e quando a devolução é registada, com o resumo e a multa, se existir, para ter um comprovativo de cada movimento. |
 | **Ator** | Sistema; Serviço de notificações (FCM) |
 | **Caso de uso** | UC34 |
-| **Descrição** | Quando o bibliotecário confirma um levantamento (RF-29) ou uma devolução (RF-13), o servidor envia ao leitor uma notificação com os dados desse movimento. |
+| **Descrição** | Quando é criado um empréstimo (RF-12 ou RF-29) ou registada uma devolução (RF-13), o servidor envia ao leitor uma notificação com os dados desse movimento. |
 | **Pré-condições** | O leitor tem o tipo "Empréstimos" ativo (RF-24). |
 | **Origem** | Enunciado §2 e §5 (US25) |
 
 **Regras de negócio**
 - **RN-25.1** A notificação é criada pelo servidor, a partir dos dados gravados (data de devolução, dias de atraso, valor da multa), e nunca pela app.
-- **RN-25.2** Uma falha no envio da notificação não anula o levantamento nem a devolução.
+- **RN-25.2** Uma falha no envio da notificação não anula o empréstimo nem a devolução.
 - **RN-25.3** Cada movimento gera uma só notificação.
 
 **Critérios de aceitação**
-- **CA-25.1** Dado um levantamento confirmado (RF-29), quando é registado, então o leitor recebe "Novo empréstimo — devolver até dd/mm" e, ao abrir, vê o título do livro.
-- **CA-25.2** Dada uma devolução com 3 dias de atraso, quando é registada, então o leitor recebe o resumo com a multa de 1,50 € (com 0,50 €/dia).
+- **CA-25.1** Dado um livro requisitado na app (RF-12), quando o empréstimo é registado, então o leitor recebe "Novo empréstimo — devolver até dd/mm" e, ao abrir, vê o título do livro.
+- **CA-25.2** Dada uma devolução com 3 dias de atraso, quando é registada, então o leitor recebe o resumo com a multa de 0,45 € (0,15 € por dia).
 - **CA-25.3** Dada uma devolução sem atraso, quando é registada, então a notificação não menciona multa.
 - **CA-25.4** Dado que o FCM está indisponível, quando o bibliotecário confirma uma devolução, então a devolução fica registada e a notificação aparece na lista da app.
 
@@ -108,7 +109,7 @@
 | **Origem** | Enunciado §2 e §5 (US26); CL-60 |
 
 **Regras de negócio**
-- **RN-26.1** A tarefa corre diariamente às 10h00, hora de Lisboa, também nos dias de mudança de hora (RNF-R02). **(proposta, CL-60)**
+- **RN-26.1** A tarefa corre diariamente às 10h00, hora de Portugal, também nos dias de mudança de hora (RNF-R02). **(decisão do grupo, CL-60)**
 - **RN-26.2** Lembrete: empréstimos com devolução amanhã. Aviso: empréstimos cuja data de devolução foi ontem e que continuam por devolver.
 - **RN-26.3** Cada lembrete e cada aviso é enviado uma vez por empréstimo e por data de devolução: depois de um prolongamento, o leitor recebe o lembrete da nova data.
 
@@ -117,30 +118,27 @@
 - **CA-26.2** Dado o mesmo empréstimo por devolver, quando a tarefa corre a 16/03, então o leitor recebe o aviso de atraso.
 - **CA-26.3** Dado que a tarefa corre duas vezes no mesmo dia, então o leitor recebe o lembrete só uma vez.
 - **CA-26.4** Dado um empréstimo com devolução a 15/03, já lembrado a 14/03 e prolongado para 30/03, quando a tarefa corre a 29/03, então o leitor recebe um novo lembrete.
-- **CA-26.5** Dado o dia da mudança para a hora de verão, quando a tarefa corre, então corre às 10h00 da hora de Lisboa (e não às 10h00 UTC).
+- **CA-26.5** Dado o dia da mudança para a hora de verão, quando a tarefa corre, então corre às 10h00 da hora de Portugal (e não às 10h00 UTC).
 
 ---
 
-### RF-27 — Notificar alteração de disponibilidade de um livro reservado
+### RF-27 — Notificar que um livro reservado passou a empréstimo
 
 | Campo | Conteúdo |
 |---|---|
 | **Identificador** | RF-27 |
 | **User Story** | US27 — Como Leitor quero ser notificado quando a disponibilidade de um livro que reservei muda (quando fica disponível para levantamento e 12 horas antes de a reserva expirar), para não perder a minha vez. |
-| **Ator** | Tempo; Serviço de notificações (FCM) |
+| **Ator** | Sistema; Serviço de notificações (FCM) |
 | **Caso de uso** | UC36 |
-| **Descrição** | O leitor é avisado quando a sua reserva fica disponível para levantamento e quando faltam 12 horas para expirar. |
+| **Descrição** | O leitor é avisado quando chega a sua vez na lista de espera e o livro reservado lhe é emprestado automaticamente. |
 | **Pré-condições** | O leitor tem o tipo "Reservas" ativo (RF-24) e uma reserva ativa. |
 | **Origem** | Enunciado §5 (US27); CL-37 |
 
 **Regras de negócio**
-- **RN-27.1** Quando a reserva passa a `Disponível para levantamento` (RF-16), o leitor é notificado de imediato.
-- **RN-27.2** O aviso é enviado quando faltam 12 horas para o fim do prazo de levantamento (fim do prazo − 12 h). O prazo é lido do Regulamento (RNF-S05); com o prazo atual de 48 h, o aviso sai 36 h depois de a reserva ficar disponível. Como a tarefa corre de hora a hora, o aviso pode sair até 1 hora depois. **(proposta, CL-37)**
-- **RN-27.3** O leitor é também avisado quando uma requisição ou uma reserva expira por não ter sido levantada (RN-T.4 do WP#3). **(proposta)**
+- **RN-27.1** Quando a reserva passa a empréstimo (RF-29), o leitor é notificado de imediato, com a data de devolução. Esta notificação substitui a do RF-25 para esse empréstimo (uma só notificação por movimento, RN-25.3).
+- **RN-27.2** Como não há levantamento, deixa de existir o aviso "12 horas antes de a reserva expirar" previsto na US27: as reservas não expiram. *(CL-37, CL-79)*
 
 **Critérios de aceitação**
-- **CA-27.1** Dada uma reserva em 1.º lugar, quando um exemplar é devolvido, então o leitor recebe "Reserva disponível para levantamento até dd/mm hh:mm" e, ao abrir, vê o título do livro.
-- **CA-27.2** Dada uma reserva disponível às 10h00 de dia 1, com prazo de 48 h, quando a tarefa corre às 22h00 de dia 2, então o leitor recebe o aviso de que a reserva expira em 12 horas.
-- **CA-27.3** Dada uma reserva já levantada, quando chega a hora do aviso, então o aviso não é enviado.
-- **CA-27.4** Dado o prazo de levantamento alterado no Regulamento para 72 h, quando uma reserva fica disponível às 10h00 de dia 1, então o aviso sai às 22h00 de dia 3.
-- **CA-27.5** Dada uma reserva não levantada no prazo, quando expira, então o leitor recebe "A sua reserva expirou".
+- **CA-27.1** Dada uma reserva em 1.º lugar, quando um exemplar é devolvido, então o leitor recebe "O livro que reservou já é seu — devolver até dd/mm" e, ao abrir, vê o título do livro.
+- **CA-27.2** Dada uma reserva em 2.º lugar, quando um exemplar é devolvido, então esse leitor não recebe notificação.
+- **CA-27.3** Dado um leitor com o tipo "Reservas" desligado, quando a sua reserva passa a empréstimo, então não recebe notificação no telemóvel, mas a notificação aparece na lista da app.

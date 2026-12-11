@@ -4,7 +4,9 @@
 
 Os mesmos requisitos estão também na secção 7 do SRS, com a mesma numeração.
 
-O enunciado não lista requisitos não funcionais: o grupo extraiu-os da descrição do problema (§2), do contexto técnico (§3) e das clarificações. Cada requisito tem uma frase e, quando faz sentido, um valor que se pode medir. A coluna **Origem** indica de onde saiu. Os valores marcados com **(proposta)** aguardam a confirmação do cliente.
+O enunciado não lista requisitos não funcionais: o grupo extraiu-os da descrição do problema (§2), do contexto técnico (§3) e das clarificações. Cada requisito tem uma frase e, quando faz sentido, um valor que se pode medir. A coluna **Origem** indica de onde saiu. Os valores marcados com **(decisão do grupo)** não foram perguntados ao cliente: são escolhas do grupo.
+
+> **v4 (11/12/2026)** — atualizados com as [respostas do cliente](../05_clarificacoes_cliente/clarificacoes.md): o RNF-F05 passa a dizer que não há verificação de idade (CL-77), o RNF-R06 foi confirmado (CL-03) e o RNF-R01 deixa de falar em requisição, porque o empréstimo começa logo no pedido (CL-32).
 
 > **v3 (08/12/2026)** — simplificados depois da revisão do professor: saiu a coluna "Como se verifica" (eram casos de teste); foram juntados os requisitos repetidos e o antigo RNF-P05 (consulta sem rede) passou para Fiabilidade (RNF-R06). A tabela de correspondência com a numeração anterior está no fim.
 
@@ -16,11 +18,11 @@ O enunciado não lista requisitos não funcionais: o grupo extraiu-os da descri�
 | RNF-F02 | O catálogo (livros, capas e avaliações publicadas) pode ser consultado sem sessão. | §2 "O catálogo é público" |
 | RNF-F03 | As permissões de cada papel (Leitor, Bibliotecário) são aplicadas no servidor e não dependem da app. | §2 "com funcionalidades diferentes consoante o papel"; "não podem ser contornadas" |
 | RNF-F04 | Cumpre o RGPD: consentimento no registo, só os dados necessários, e o leitor pode consultar e apagar os seus dados. | §2 "ao abrigo do RGPD"; CL-13, CL-14 |
-| RNF-F05 | Menores de 13 anos só são registados com o encarregado de educação. **(proposta)** | Lei 58/2019, art. 16.º; CL-77 |
+| RNF-F05 | Não há verificação de idade: os menores podem criar conta como qualquer leitor. | CL-77 |
 | RNF-F06 | A chave de administração do Supabase (*service role*) nunca está na app nem no repositório. | §3; LAB04 |
 | RNF-F07 | Todas as comunicações usam HTTPS. | §2 RGPD |
-| RNF-F08 | Os acessos dos bibliotecários aos dados pessoais dos leitores ficam registados. **(proposta)** | §2 RGPD |
-| RNF-F09 | Palavra-passe com pelo menos 8 caracteres. **(proposta)** | §2 RGPD |
+| RNF-F08 | Os acessos dos bibliotecários aos dados pessoais dos leitores ficam registados. **(decisão do grupo)** | §2 RGPD |
+| RNF-F09 | Palavra-passe com pelo menos 8 caracteres. **(decisão do grupo)** | §2 RGPD |
 
 No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso as permissões e o RGPD ficam aqui.
 
@@ -35,19 +37,19 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 | RNF-U05 | Botões com texto (não só ícone) e mensagens de erro que dizem o que fazer. | idem |
 | RNF-U06 | Requisitar um livro a partir do catálogo em até 3 toques. | §2 |
 | RNF-U07 | Ações irreversíveis (eliminar conta, cancelar reserva, remover comentário) pedem confirmação. | §2 RGPD |
-| RNF-U08 | Interface em português de Portugal. **(proposta)** | CL-05 |
+| RNF-U08 | Interface em português de Portugal. **(decisão do grupo)** | CL-05 |
 
 ## 7.3 Fiabilidade (Reliability)
 
 | ID | Requisito | Origem |
 |---|---|---|
-| RNF-R01 | Um exemplar nunca fica requisitado ou emprestado a duas pessoas, mesmo com pedidos ao mesmo tempo. | §2 "já aconteceu o mesmo exemplar ficar registado como emprestado a duas pessoas" |
-| RNF-R02 | Prazos, multas e regras de negócio são calculados e validados só no servidor, na hora de Portugal (Europe/Lisbon). | §2 "não quer que o cálculo de prazos e multas dependa da versão da app" |
-| RNF-R03 | Requisição, devolução com multa e registo de dano são feitos numa só transação: ou fica tudo registado, ou nada. | §2 |
+| RNF-R01 | Um exemplar nunca fica emprestado a duas pessoas, mesmo com pedidos ao mesmo tempo (incluindo a passagem automática de uma reserva a empréstimo). | §2 "já aconteceu o mesmo exemplar ficar registado como emprestado a duas pessoas" |
+| RNF-R02 | Prazos, multas e regras de negócio são calculados e validados só no servidor, na hora de Portugal (Europe/Lisbon), incluindo a atualização diária das multas. | §2 "não quer que o cálculo de prazos e multas dependa da versão da app" |
+| RNF-R03 | Requisição, devolução com multa, passagem de reserva a empréstimo e registo de dano são feitos numa só transação: ou fica tudo registado, ou nada. | §2 |
 | RNF-R04 | Se uma fonte bibliográfica falhar, o livro pode ser registado com a outra ou à mão. | §2 "por vezes só uma conhece o ISBN" |
 | RNF-R05 | Sem rede, a app não fecha nem perde o que o utilizador escreveu. | §2 "A cobertura de rede é fraca" |
-| RNF-R06 | Sem rede, os últimos dados consultados (catálogo, empréstimos, reservas) podem ser vistos em modo de leitura. **(proposta, CL-03)** | idem |
-| RNF-R07 | Cópia de segurança semanal da base de dados. **(proposta)** | §2 RGPD |
+| RNF-R06 | Sem rede, os últimos dados consultados (catálogo, empréstimos, reservas) podem ser vistos em modo de leitura. *(CL-03)* | idem |
+| RNF-R07 | Cópia de segurança semanal da base de dados. **(decisão do grupo)** | §2 RGPD |
 
 ## 7.4 Desempenho (Performance)
 
@@ -55,9 +57,9 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 |---|---|---|
 | RNF-P01 | Imagens comprimidas: capas nas listas até 30 KB, fotografias enviadas até 500 KB. | §2 "tarifários com poucos dados móveis" |
 | RNF-P02 | As imagens ficam em cache no dispositivo e não são descarregadas de novo. | idem |
-| RNF-P03 | A pesquisa no catálogo responde em até 2 s. **(proposta)** | §2 |
+| RNF-P03 | A pesquisa no catálogo responde em até 2 s. **(decisão do grupo)** | §2 |
 | RNF-P04 | O preenchimento por ISBN responde em até 5 s. | §2 "ver a app preencher automaticamente" |
-| RNF-P05 | Nas horas de maior afluência, a requisição responde em até 3 s. **(proposta)** | §2 "Nas horas de maior afluência" |
+| RNF-P05 | Nas horas de maior afluência, a requisição responde em até 3 s. **(decisão do grupo)** | §2 "Nas horas de maior afluência" |
 
 ## 7.5 Suportabilidade (Supportability)
 
@@ -94,7 +96,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 |---|---|---|
 | RNF-IF01 | Integração com o Google Books e a Open Library, pelo ISBN. | §2 "como o Google Books e a Open Library" |
 | RNF-IF02 | Notificações através do Firebase Cloud Messaging *(bónus)*. | §3 |
-| RNF-IF03 | O código do exemplar pode ser escrito à mão ou lido com a câmara. **(proposta)** | §2 |
+| RNF-IF03 | O código do exemplar pode ser escrito à mão ou lido com a câmara. **(decisão do grupo)** | §2 |
 
 ### Físicas
 
@@ -102,7 +104,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 |---|---|---|
 | RNF-FI01 | Funciona em telemóveis Android e iPhone, tablets e computadores (web). | §2 "Android e iPhone, como tablets e computadores" |
 | RNF-FI02 | O layout adapta-se ao tamanho do ecrã. | idem |
-| RNF-FI03 | Versões mínimas: Android 8.0 e iOS 13. **(proposta)** | §2 |
+| RNF-FI03 | Versões mínimas: Android 8.0 e iOS 13. **(decisão do grupo)** | §2 |
 
 **Total:** 47 requisitos não funcionais (F 9 · U 8 · R 7 · P 5 · S 6 · Design 3 · Implementação 3 · Interface 3 · Físicas 3).
 
