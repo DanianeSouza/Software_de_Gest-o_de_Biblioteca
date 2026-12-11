@@ -590,9 +590,9 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
 | Card | Título | Específico desta US | Diagrama de sequência |
 |---|---|---|---|
 | CARD 31 | US6 — Registar livro (ISBN válido e único) | Validação do dígito de controlo ISBN-10/13 (teste unitário); `unique` na BD | Não |
-| CARD 32 | US7 — Preencher dados por ISBN a partir de várias fontes | Edge Function que consulta Google Books + Open Library, combina os dados e indica a fonte de cada campo; arquitetura extensível (interface `FonteBibliografica`) para novas fontes; testes com respostas simuladas | **Sim** |
+| CARD 32 | US7 — Preencher dados por ISBN a partir de várias fontes | Edge Function que consulta Google Books + Open Library, mostra o valor de cada fonte por campo para o bibliotecário escolher e guarda a fonte de cada campo; arquitetura extensível (interface `FonteBibliografica`) para novas fontes; testes com respostas simuladas | **Sim** |
 | CARD 33 | US8 — Atualizar livro, incluindo a capa | Upload para o bucket `capas` | Sim (Storage) |
-| CARD 34 | US9 — Registar exemplares e retirar de circulação | Código único e estado de conservação | Não |
+| CARD 34 | US9 — Registar exemplares e retirar de circulação | Código gerado automaticamente e estado de conservação; ao voltar a circulação, passa ao 1.º da lista de espera | Não |
 | CARD 35 | US10 — Detalhe de um livro por ISBN | Exemplares disponíveis; ligação à média de avaliações (WP#4) | Não |
 | CARD 36 | US11 — Pesquisar livros por género, título ou autor | Pesquisa paginada; imagens leves | Não |
 
@@ -601,22 +601,22 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
 | Card | Título | Específico desta US | Diagrama de sequência |
 |---|---|---|---|
 | CARD 37 | US12 — Requisitar livro | Função no servidor **atómica** (transação/bloqueio) que valida exemplar disponível, sem atrasos, sem multas, máx. 3 livros, e calcula a data de devolução; teste de dois pedidos em simultâneo | **Sim** |
-| CARD 38 | US13 — Devolver livro com multa por atraso | Cálculo da multa **no servidor**; testes dos limites (no dia, 1 dia de atraso, vários dias) | **Sim** |
+| CARD 38 | US13 — Devolver livro com multa por atraso | Multa de 0,15 €/dia **no servidor**, atualizada todos os dias por tarefa agendada (pg_cron); na devolução, passa ao 1.º da lista de espera; testes dos limites (no dia, 1 dia de atraso, fim de semana) | **Sim** |
 | CARD 39 | US14 — Registar dano com fotografias | Upload de várias fotos para o bucket `danos`; exemplar sai de circulação | Sim (Storage) |
 | CARD 40 | US15 — Empréstimos ativos, histórico e prolongar | Prolongamento validado no servidor (sem atraso, sem reservas) | Sim |
-| CARD 41 | US16 — Reservar livro e entrar na lista de espera | Ordem da fila garantida no servidor; expiração da reserva | Sim |
+| CARD 41 | US16 — Reservar livro e entrar na lista de espera | Ordem da fila garantida no servidor; leitor com multas não reserva; máx. 3 reservas | Sim |
 | CARD 42 | US17 — Consultar e cancelar reservas com posição na fila | Recalcular as posições ao cancelar | Não |
 
 ### WP#4 — Avaliações · Responsável: **Daniel** · Revisor: **Diogo**
 
 | Card | Título | Específico desta US | Diagrama de sequência |
 |---|---|---|---|
-| CARD 43 | US18 — Avaliar livro ao devolver (1–5 ★ + comentário) | Só quem requisitou o livro (validado no servidor); filtro de linguagem ofensiva | Sim |
+| CARD 43 | US18 — Avaliar livro (1–5 ★ + comentário) | Só quem tem ou teve o livro emprestado (validado no servidor); sem filtro automático | Sim |
 | CARD 44 | US19 — Alterar ou eliminar a minha avaliação | Só o autor (RLS) | Não |
 | CARD 45 | US20 — Média, nº de avaliações e comentários ordenados | Ordenar por mais recentes / mais úteis; paginação | Não |
 | CARD 46 | US21 — Marcar avaliação como útil | Uma marcação por leitor; não pode marcar a própria | Não |
 | CARD 47 | US22 — Top 5 por período e género | Consulta/vista SQL agregada | Não |
-| CARD 48 | Denunciar e moderar comentários | Vem do enunciado (sem US numerada): leitor denuncia; bibliotecário oculta/remove | Não |
+| CARD 48 | Denunciar e moderar comentários | Vem do enunciado (sem US numerada): leitor denuncia; bibliotecário mantém ou remove | Não |
 
 ---
 
@@ -631,7 +631,7 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
 | CARD 51 | US24 — Escolher os tipos de notificação | Preferências por leitor |
 | CARD 52 | US25 — Notificar empréstimo e devolução (com multa) | Edge Function chamada após o empréstimo/devolução |
 | CARD 53 | US26 — Lembrete 1 dia antes e aviso no 1º dia de atraso | Tarefa agendada (cron) no Supabase |
-| CARD 54 | US27 — Disponibilidade da reserva e aviso 12 h antes de expirar | Tarefa agendada + gatilho na devolução |
+| CARD 54 | US27 — Aviso de que a reserva passou a empréstimo | Gatilho quando a reserva passa a empréstimo (sem aviso de 12 h: não há levantamento) |
 
 ---
 
