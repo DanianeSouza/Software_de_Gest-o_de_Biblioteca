@@ -11,12 +11,12 @@ Diagrama UML com todos os atores e as relações associadas (associação, gener
 | Leitor | Principal | Utilizador registado que pesquisa, requisita, reserva e avalia livros |
 | Bibliotecário | Principal | Gere livros, exemplares, leitores, devoluções, danos e moderação |
 | Catálogos bibliográficos | Secundário (sistema externo) | Google Books, Open Library e fontes futuras |
-| Tempo | Secundário | Despoleta lembretes, avisos de atraso e expiração de reservas |
+| Tempo | Secundário | Despoleta a atualização diária das multas, os lembretes e os avisos de atraso |
 | Serviço de notificações (FCM) | Secundário (bónus) | Entrega as notificações no telemóvel |
 
 ## Diagrama
 
-> **Versão 1**, baseada nas user stories e nas propostas do grupo em [análise das regras em falta](../05_clarificacoes_cliente/analise_regras_em_falta.md). Pode mudar com as respostas do cliente.
+> **Versão 2 (11/12/2026)**, atualizada com as [respostas do cliente](../05_clarificacoes_cliente/clarificacoes.md). Principais mudanças: não há levantamento (o empréstimo começa no pedido e a reserva passa sozinha a empréstimo), a multa é atualizada todos os dias e a avaliação faz-se a partir do empréstimo.
 
 ![Diagrama de casos de uso](casos_de_uso.png)
 
@@ -41,16 +41,16 @@ Diagrama UML com todos os atores e as relações associadas (associação, gener
 | UC13 | Gerir exemplares e retirar de circulação | Bibliotecário | US9 | — |
 | UC14 | Requisitar livro | Leitor | US12 | estendido por Reservar livro |
 | UC15 | Reservar livro | Leitor | US16 | «extend» Requisitar livro (quando não há exemplares) |
-| UC16 | Consultar empréstimos e histórico | Leitor | US15 | estendido por Prolongar empréstimo |
+| UC16 | Consultar empréstimos e histórico | Leitor | US15 | estendido por Prolongar empréstimo e Avaliar livro |
 | UC17 | Prolongar empréstimo | Leitor | US15 | «extend» Consultar empréstimos |
 | UC18 | Consultar e cancelar reservas | Leitor | US17 | — |
-| UC19 | Confirmar levantamento | Bibliotecário | US-E3; CL-33 | — |
-| UC20 | Devolver livro | Leitor, Bibliotecário | US13; CL-33 | «include» Calcular multa; estendido por Registar dano e Avaliar livro |
-| UC21 | Calcular multa | — (sistema) | US13 | incluído por Devolver livro |
+| UC19 | Atribuir livro ao 1.º da lista de espera | — (sistema) | US-E3; CL-37 | «extend» Devolver livro |
+| UC20 | Devolver livro | Bibliotecário | US13; CL-33 | «include» Calcular multa; estendido por Registar dano e Atribuir livro ao 1.º da lista de espera |
+| UC21 | Calcular multa | — (sistema) | US13; CL-30, CL-72 | incluído por Devolver livro e Atualizar multas |
 | UC22 | Registar dano com fotografias | Bibliotecário | US14 | «extend» Devolver livro |
 | UC23 | Marcar multa como paga | Bibliotecário | US-E4 | — |
-| UC24 | Expirar requisições e reservas | Tempo | US-E5; CL-32, CL-37 | — |
-| UC25 | Avaliar livro | Leitor | US18 | «extend» Devolver livro |
+| UC24 | Atualizar multas de empréstimos em atraso | Tempo | US-E5; CL-72 | «include» Calcular multa |
+| UC25 | Avaliar livro | Leitor | US18; CL-50, CL-51 | «extend» Consultar empréstimos |
 | UC26 | Alterar ou eliminar avaliação | Leitor | US19 | — |
 | UC27 | Marcar avaliação como útil | Leitor | US21 | — |
 | UC28 | Consultar avaliações do livro | Leitor | US20 | — |
@@ -61,6 +61,6 @@ Diagrama UML com todos os atores e as relações associadas (associação, gener
 | UC33 | Escolher tipos de notificação *(bónus)* | Leitor | US24 | — |
 | UC34 | Notificar empréstimo e devolução *(bónus)* | — (sistema) | US25 | «include» Receber notificações |
 | UC35 | Enviar lembrete e aviso de atraso *(bónus)* | Tempo | US26 | «include» Receber notificações |
-| UC36 | Notificar disponibilidade da reserva *(bónus)* | Tempo | US27 | «include» Receber notificações |
+| UC36 | Notificar disponibilidade da reserva *(bónus)* | — (sistema) | US27 | «include» Receber notificações |
 
 **Ficheiros:** `casos_de_uso.drawio` (editável) · `casos_de_uso.png` (exportado)
