@@ -4,6 +4,8 @@ Um ficheiro `USxx.md` por user story com: decisões de design e justificação, 
 
 ## Diagramas de sequência (v1 antecipada)
 
+> **v2 (11/12/2026):** atualizados com as respostas do cliente: a requisição cria logo o empréstimo (não há levantamento), a multa é de 0,15 €/dia sem máximo e já existe antes da devolução, e na devolução o exemplar passa logo ao 1.º da lista de espera. No registo por ISBN, o bibliotecário escolhe o valor de cada fonte.
+
 Feitos já na Parte 1 para ajudar no levantamento de requisitos e nas perguntas ao cliente. Seguem a notação UML de sequência (ator, página, classe, base de dados; mensagem síncrona e *return*) e a arquitetura dos labs (Página → Bloc → Repository → Supabase).
 
 Ficheiro editável: [`diagramas_sequencia/diagramas_sequencia.drawio`](diagramas_sequencia/diagramas_sequencia.drawio) (uma página por US).
@@ -14,7 +16,7 @@ Ficheiro editável: [`diagramas_sequencia/diagramas_sequencia.drawio`](diagramas
 ### US12 — Requisitar livro (com concorrência)
 ![US12](diagramas_sequencia/US12_requisitar_livro.png)
 
-### US13/US14 — Devolver livro (multa e dano)
+### US13/US14 — Devolver livro (multa, dano e lista de espera)
 ![US13/US14](diagramas_sequencia/US13_US14_devolver_livro.png)
 
 > Faltam (Fase 5): US1 e US8 (upload para o Storage), US4, US5, US15, US16, US18 e as do WP#5 (bónus).
