@@ -7,7 +7,7 @@
 - **Numeração dos alternativos:** `3a` é uma alternativa ao passo 3 e `*a` pode acontecer em qualquer passo. Cada alternativo diz primeiro a condição, de forma que o sistema a consiga detetar, e depois a resposta.
 - **Estilo curto e centrado na intenção:** os fluxos dizem *o que* o ator e o sistema fazem, não *como* (sem botões, ecrãs ou SQL).
 - **Ator secundário:** sistemas externos que prestam um serviço (catálogos bibliográficos, FCM); o **Tempo** é ator dos casos iniciados pelo próprio sistema.
-- **Clarificações em aberto:** cada caso indica as perguntas ao cliente (CL-xx) que ainda o podem alterar. Os valores marcados **(proposta)** aguardam resposta.
+- **Clarificações:** cada caso indica as perguntas ao cliente (CL-xx) em que se baseia. As respostas do cliente chegaram a 11/12/2026; o que ficou ao nosso critério está marcado como *decisão do grupo*.
 
 Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o equivalente aos "requisitos especiais" do Larman).
 
@@ -25,7 +25,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | **User Story** | US-E1 |
 | **Pré-condições** | O visitante não tem sessão iniciada. |
 | **Pós-condição** | Conta criada com o papel Leitor, número de leitor único e consentimento registado com a data; sessão iniciada. |
-| **Requisitos** | RF-31 · RNF-F04, RNF-F05, RNF-U01 |
+| **Requisitos** | RF-31 · RNF-F04, RNF-U01 |
 
 **Fluxo principal**
 1. O visitante pede para criar conta.
@@ -37,10 +37,11 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 **Fluxos alternativos**
 - *3a.* O visitante não aceita o tratamento de dados: o sistema não deixa avançar.
 - *4a.* O email já está registado: o sistema informa e sugere recuperar a palavra-passe.
-- *4b.* A idade é inferior a 13 anos: o sistema informa que o registo é feito na biblioteca, com o encarregado de educação **(proposta)**.
-- *4c.* Há dados inválidos: o sistema assinala os campos e não cria a conta.
+- *4b.* Há dados inválidos: o sistema assinala os campos e não cria a conta.
 
-**Clarificações em aberto:** CL-01, CL-02, CL-10, CL-77
+Não há verificação de idade: os menores também podem criar conta (CL-77).
+
+**Clarificações:** CL-01, CL-02, CL-10, CL-77
 
 ### UC02 — Iniciar sessão
 
@@ -90,7 +91,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 - *4a.* Há dados inválidos: o sistema assinala os campos e não guarda.
 - *4b.* O envio da fotografia falha: o sistema guarda os restantes dados e avisa.
 
-**Clarificações em aberto:** CL-10, CL-11, CL-15
+**Clarificações:** CL-10, CL-11, CL-15
 
 ### UC04 — Consultar sugestões de livros
 
@@ -106,13 +107,13 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 
 **Fluxo principal**
 1. O leitor pede sugestões.
-2. O sistema seleciona até 10 livros dos seus géneros de interesse que ainda não requisitou, ordenados pela classificação média **(proposta)**.
+2. O sistema seleciona até 10 livros dos seus géneros de interesse que ainda não requisitou, ordenados pela classificação média.
 3. O sistema mostra as sugestões.
 
 **Fluxos alternativos**
 - *2a.* O leitor não tem interesses: o sistema mostra o Top 5 geral e convida-o a escolher interesses (UC03).
 
-**Clarificações em aberto:** CL-12
+**Clarificações:** CL-12
 
 ### UC05 — Eliminar conta
 
@@ -124,22 +125,22 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | **User Story** | US5 |
 | **Pré-condições** | O leitor tem sessão iniciada. |
 | **Pós-condição** | Conta eliminada; dados pessoais e fotografia apagados; histórico e avaliações anonimizados; reservas canceladas; sessão terminada. |
-| **Requisitos** | RF-05 · RNF-F04, RNF-U07, RNF-R03 |
+| **Requisitos** | RF-05 · RNF-F04, RNF-F05, RNF-U07, RNF-R03 |
 
 **Fluxo principal**
 1. O leitor pede para eliminar a conta.
-2. O sistema verifica que o leitor não tem empréstimos ativos, requisições por levantar nem multas por pagar.
+2. O sistema verifica que o leitor não tem livros por devolver nem multas por pagar.
 3. O sistema explica o que é apagado e o que fica anónimo, e pede a palavra-passe.
 4. O leitor confirma com a palavra-passe.
 5. O sistema cancela as reservas, apaga os dados pessoais e a fotografia, anonimiza o histórico e as avaliações e elimina a conta, numa só operação.
 6. O sistema termina a sessão e confirma.
 
 **Fluxos alternativos**
-- *2a.* O leitor tem pendências: o sistema recusa e lista-as (ex.: "Tem 1 livro por devolver") **(proposta)**.
+- *2a.* O leitor tem livros por devolver ou multas por pagar: o sistema recusa e lista as pendências (ex.: "Tem 1 livro por devolver").
 - *4a.* A palavra-passe está errada: o sistema não elimina e permite tentar de novo.
 - *4b.* O leitor desiste: nada muda.
 
-**Clarificações em aberto:** CL-13, CL-14
+**Clarificações:** CL-13, CL-14
 
 ### UC06 — Consultar leitor por número
 
@@ -155,7 +156,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 
 **Fluxo principal**
 1. O bibliotecário indica o número de leitor.
-2. O sistema mostra os dados e a fotografia do leitor, os empréstimos ativos, as requisições por levantar, as reservas e as multas.
+2. O sistema mostra os dados e a fotografia do leitor, os empréstimos ativos, as reservas e as multas.
 
 **Fluxos alternativos**
 - *2a.* O número não existe: o sistema mostra "Leitor não encontrado".
@@ -221,7 +222,7 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 
 **Fluxo principal**
 1. O utilizador indica o ISBN (10 ou 13 dígitos, com ou sem hífens) ou escolhe um livro na pesquisa.
-2. O sistema mostra capa, título, autores, género, descrição, exemplares disponíveis (sem contar os que estão em mau estado) e classificação média.
+2. O sistema mostra capa, título, autores, género, descrição, exemplares disponíveis e classificação média.
 3. O sistema mostra ao leitor a opção "Requisitar", se houver exemplares, ou "Reservar", se não houver.
 
 **Fluxos alternativos**
@@ -238,27 +239,27 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | **Ator principal** | Bibliotecário |
 | **User Story** | US6 |
 | **Pré-condições** | O bibliotecário tem sessão iniciada. |
-| **Pós-condição** | Livro registado no catálogo com ISBN-13 único, título, género, pelo menos um autor e a origem de cada dado; ainda sem exemplares. |
+| **Pós-condição** | Livro registado no catálogo com ISBN-13 único, título, pelo menos um género, pelo menos um autor e a origem de cada dado; ainda sem exemplares. |
 | **Requisitos** | RF-06 · RNF-U06, RNF-R04 |
 
 **Fluxo principal**
 1. O bibliotecário indica o ISBN.
 2. O sistema valida o dígito de controlo e converte um ISBN-10 em ISBN-13.
 3. O sistema verifica que o ISBN ainda não está registado.
-4. O sistema obtém os dados nas fontes bibliográficas (**«include» UC11**).
-5. O sistema mostra os dados preenchidos e a fonte de cada um.
-6. O bibliotecário confirma ou corrige os dados e escolhe o género, os autores e a capa.
-7. O sistema guarda o livro e mostra o seu detalhe (UC09).
+4. O sistema obtém os dados nas duas fontes bibliográficas (**«include» UC11**).
+5. O sistema mostra, em cada campo, os valores de cada fonte.
+6. O bibliotecário escolhe o valor de cada campo (ou escreve outro), escolhe um ou mais géneros e confirma os autores e a capa.
+7. O sistema guarda o livro, com a origem de cada campo, e mostra o seu detalhe (UC09).
 
 **Fluxos alternativos**
 - *2a.* O ISBN é inválido: o sistema indica o erro e não avança.
 - *3a.* O ISBN já está registado: o sistema oferece abrir o livro existente.
 - *5a.* Nenhuma fonte conhece o ISBN: o bibliotecário preenche os dados à mão.
-- *6a.* O bibliotecário altera um campo: a origem desse campo passa a "Bibliotecário".
+- *6a.* O bibliotecário escreve um valor seu: a origem desse campo passa a "Bibliotecário".
 - *7a.* Faltam campos obrigatórios (título, género ou autor): o sistema assinala-os.
 - *7b.* Outro bibliotecário registou o mesmo ISBN entretanto: o sistema recusa e mostra o livro existente.
 
-**Clarificações em aberto:** CL-20, CL-21, CL-22, CL-23, CL-24
+**Clarificações:** CL-20, CL-21, CL-22, CL-23, CL-24
 
 **Diagrama de sequência:** US6/US7 (Parte 2)
 
@@ -271,21 +272,22 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | **Ator principal** | Bibliotecário (através de UC10 ou UC12) · **ator secundário:** Catálogos bibliográficos |
 | **User Story** | US7 |
 | **Pré-condições** | Existe um ISBN válido. |
-| **Pós-condição** | Os campos encontrados ficam preenchidos, cada um com a fonte e a data de obtenção. |
+| **Pós-condição** | Para cada campo, ficam disponíveis os valores de cada fonte, com a fonte e a data de obtenção. |
 | **Requisitos** | RF-07 · RNF-R04, RNF-P04, RNF-S04, RNF-IF01 |
 
 **Fluxo principal**
 1. O sistema envia o ISBN ao servidor.
 2. O servidor consulta todas as fontes ativas em paralelo.
-3. O servidor combina os resultados campo a campo, segundo a prioridade das fontes.
-4. O sistema devolve título, autores, descrição e capa, com a fonte de cada campo.
+3. O servidor devolve, campo a campo, o valor de cada fonte (título, autores, descrição e capa).
+4. O sistema mostra os valores ao bibliotecário, com a fonte de cada um, para ele escolher.
 
 **Fluxos alternativos**
 - *2a.* Uma fonte não responde em 5 s ou dá erro: o servidor continua com as restantes e indica qual falhou.
 - *2b.* Nenhuma fonte conhece o ISBN: os campos ficam vazios.
-- *3a.* Um autor devolvido é parecido com um que já existe: o sistema sugere o existente.
+- *3a.* As duas fontes dão o mesmo valor: o sistema mostra-o uma só vez, com as duas fontes.
+- *3b.* Um autor devolvido é parecido com um que já existe: o sistema sugere o existente.
 
-**Clarificações em aberto:** CL-21, CL-22
+**Clarificações:** CL-21, CL-22
 
 **Relações:** incluído por UC10 e UC12
 
@@ -304,15 +306,15 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 **Fluxo principal**
 1. O bibliotecário pede para editar um livro.
 2. O sistema mostra os dados atuais e a origem de cada campo.
-3. O bibliotecário altera os campos e/ou a capa.
+3. O bibliotecário altera os campos, os géneros e/ou a capa.
 4. O sistema valida as mesmas regras do registo, comprime a nova capa e guarda.
 
 **Fluxos alternativos**
 - *2a.* O bibliotecário pede para atualizar a partir das fontes: o sistema obtém os dados (UC11) e mostra as diferenças para ele escolher.
-- *3a.* O bibliotecário tenta alterar o ISBN: o sistema não permite.
+- *3a.* O bibliotecário corrige o ISBN: o sistema valida o novo ISBN (dígito de controlo e unicidade) antes de guardar.
 - *4a.* A imagem não tem um formato suportado: o sistema recusa-a.
 
-**Clarificações em aberto:** CL-28
+**Clarificações:** CL-28
 
 ### UC13 — Gerir exemplares e retirar de circulação
 
@@ -323,24 +325,24 @@ Os **requisitos** de cada caso juntam o RF e os RNF que o afetam diretamente (o 
 | **Ator principal** | Bibliotecário |
 | **User Story** | US9 |
 | **Pré-condições** | O livro existe; o bibliotecário tem sessão iniciada. |
-| **Pós-condição** | Exemplar registado como `Disponível`, ou retirado de circulação com o motivo registado. |
+| **Pós-condição** | Exemplar registado como `Disponível`, retirado de circulação com o motivo registado, ou de novo em circulação. |
 | **Requisitos** | RF-09 |
 
 **Fluxo principal**
 1. O bibliotecário pede para adicionar um exemplar a um livro.
-2. O sistema propõe um código único.
-3. O bibliotecário confirma o código e indica o estado de conservação.
+2. O bibliotecário indica o estado de conservação.
+3. O sistema gera o código único do exemplar.
 4. O sistema guarda o exemplar como `Disponível` e atualiza o número de exemplares disponíveis.
 
 **Fluxos alternativos**
 - *1a.* O bibliotecário retira um exemplar `Disponível` de circulação e indica o motivo: o sistema muda-o para `Fora de circulação`.
-  - *1a1.* O exemplar está requisitado, emprestado ou guardado para reserva: o sistema não permite e indica porquê.
-- *1b.* O bibliotecário volta a pôr um exemplar em circulação: o exemplar volta a `Disponível` **(proposta)**.
-- *3a.* O código já existe: o sistema recusa.
+  - *1a1.* O exemplar está emprestado: o sistema não permite e indica porquê.
+- *1b.* O bibliotecário volta a pôr um exemplar em circulação: o exemplar volta a `Disponível`; se houver reservas em espera, passa logo a empréstimo do 1.º da fila (UC19).
+- *4a.* O livro tinha reservas em espera: o novo exemplar passa logo a empréstimo do 1.º da fila (UC19).
 
-Um exemplar nunca é apagado, para manter o histórico de empréstimos.
+Um exemplar nunca é apagado, para manter o histórico de empréstimos. Exemplares em qualquer estado de conservação podem ser emprestados (CL-25).
 
-**Clarificações em aberto:** CL-25, CL-26, CL-27, CL-70
+**Clarificações:** CL-25, CL-26, CL-27, CL-70
 
 ---
 
@@ -355,23 +357,25 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | **Ator principal** | Leitor |
 | **User Story** | US12 |
 | **Pré-condições** | O leitor tem sessão iniciada; o livro tem exemplares disponíveis. |
-| **Pós-condição** | Requisição registada para um único exemplar, que passa a `Requisitado`; o leitor sabe até quando levantar e a data prevista de devolução. |
+| **Pós-condição** | Empréstimo registado para um único exemplar, que passa a `Emprestado`; a data de devolução é o dia do pedido + 15 dias. |
 | **Requisitos** | RF-12 · RNF-R01, RNF-R02, RNF-R03, RNF-P05, RNF-U06 |
 
 **Fluxo principal**
 1. O leitor escolhe um livro e pede para o requisitar.
-2. O sistema pede confirmação e mostra o prazo para levantar.
+2. O sistema pede confirmação e mostra a data de devolução.
 3. O leitor confirma.
-4. O sistema valida no servidor que o leitor não tem livros em atraso nem multas por pagar, tem menos de 3 livros requisitados ou emprestados e ainda não tem este livro.
-5. O sistema reserva um exemplar disponível que não esteja em mau estado e regista a requisição, numa só operação.
-6. O sistema mostra a confirmação: levantar até 48 h e a data de devolução prevista.
+4. O sistema valida no servidor que o leitor não tem multas por pagar, tem menos de 3 empréstimos ativos e ainda não tem este livro.
+5. O sistema escolhe um exemplar disponível e regista o empréstimo, numa só operação.
+6. O sistema mostra a confirmação com a data de devolução.
 
 **Fluxos alternativos**
 - *4a.* O leitor não cumpre uma condição: o sistema recusa e indica o motivo (ex.: "Tem uma multa por pagar").
 - *5a.* Já não há exemplares disponíveis (outro leitor ficou com o último): o sistema informa e oferece reservar (**«extend» UC15**).
-- *\*a.* Sem rede: o sistema informa e não regista a requisição.
+- *\*a.* Sem rede: o sistema informa e não regista o empréstimo.
 
-**Clarificações em aberto:** CL-31, CL-32, CL-35, CL-40, CL-71, CL-79
+Não há levantamento: o empréstimo começa no pedido e assume-se que o leitor vai buscar o livro (CL-32).
+
+**Clarificações:** CL-31, CL-32, CL-35, CL-40, CL-71, CL-79
 
 **Diagrama de sequência:** US12 (Parte 2)
 
@@ -389,15 +393,17 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 
 **Fluxo principal**
 1. O leitor pede para reservar o livro.
-2. O sistema valida no servidor que o leitor tem menos de 3 reservas ativas e ainda não tem este livro requisitado, emprestado ou reservado.
+2. O sistema valida no servidor que o leitor não tem multas por pagar, tem menos de 3 reservas ativas e ainda não tem este livro emprestado ou reservado.
 3. O sistema regista a reserva `Em espera`.
 4. O sistema mostra a posição do leitor na fila.
 
 **Fluxos alternativos**
-- *2a.* O leitor atingiu o limite de reservas ou já tem o livro: o sistema recusa e indica o motivo.
+- *2a.* O leitor tem multas por pagar, atingiu o limite de reservas ou já tem o livro: o sistema recusa e indica o motivo.
 - *2b.* Entretanto ficou um exemplar disponível: o sistema sugere requisitar (UC14).
 
-**Clarificações em aberto:** CL-36, CL-75
+Quando chega a vez do leitor, a reserva passa automaticamente a empréstimo (UC19).
+
+**Clarificações:** CL-35, CL-36, CL-37, CL-75
 
 **Relações:** «extend» UC14 (quando não há exemplares disponíveis)
 
@@ -415,12 +421,13 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 
 **Fluxo principal**
 1. O leitor pede para ver os seus empréstimos.
-2. O sistema mostra os empréstimos ativos (data de devolução, dias que faltam ou dias de atraso, multa estimada) e o histórico dos devolvidos.
+2. O sistema mostra os empréstimos ativos (data de devolução, dias que faltam ou dias de atraso, multa acumulada) e o histórico dos devolvidos.
 
 **Fluxos alternativos**
 - *2a.* O leitor não tem empréstimos: o sistema mostra uma lista vazia com ligação ao catálogo.
 - *2b.* Sem rede: o sistema mostra a última versão guardada.
 - *2c.* O leitor quer mais tempo com um livro: **«extend» UC17**.
+- *2d.* O leitor quer avaliar um livro que tem ou já teve emprestado: **«extend» UC25**.
 
 ### UC17 — Prolongar empréstimo
 
@@ -431,11 +438,11 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | **Ator principal** | Leitor |
 | **User Story** | US15 |
 | **Pré-condições** | O leitor tem um empréstimo `Emprestado`. |
-| **Pós-condição** | Data prevista de devolução = data anterior + 15 dias; número de prolongamentos atualizado. |
+| **Pós-condição** | Data prevista de devolução = data anterior + 15 dias (30 dias no total); número de prolongamentos atualizado. |
 | **Requisitos** | RF-15 · RNF-R02 |
 
 **Fluxo principal**
-1. O leitor pede para prolongar um empréstimo ativo.
+1. O leitor pede para prolongar um empréstimo ativo, antes da data de devolução.
 2. O sistema valida no servidor que o empréstimo não está em atraso, que não há reservas para o livro e que ainda não foi prolongado.
 3. O sistema soma 15 dias à data de devolução.
 4. O sistema mostra a nova data.
@@ -443,7 +450,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 **Fluxos alternativos**
 - *2a.* O empréstimo está em atraso, há reservas ou já foi prolongado: o sistema recusa e indica o motivo.
 
-**Clarificações em aberto:** CL-34, CL-74
+**Clarificações:** CL-34, CL-74
 
 **Relações:** «extend» UC16
 
@@ -461,40 +468,39 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 
 **Fluxo principal**
 1. O leitor pede para ver as suas reservas.
-2. O sistema mostra cada reserva com o estado e a posição na fila, ou o prazo para levantar.
+2. O sistema mostra cada reserva `Em espera` com a posição na fila.
 3. O leitor cancela uma reserva e confirma.
 4. O sistema cancela a reserva e as posições dos outros leitores atualizam-se.
 
 **Fluxos alternativos**
 - *3a.* O leitor desiste na confirmação: nada muda.
-- *4a.* A reserva estava `Disponível para levantamento`: o exemplar passa ao seguinte da fila ou fica `Disponível`.
 
-### UC19 — Confirmar levantamento
+### UC19 — Atribuir livro ao 1.º da lista de espera
 
 **Responsável:** Guilherme Gomes
 
 | Ator e condições | |
 |---|---|
-| **Ator principal** | Bibliotecário |
+| **Ator principal** | — (sistema, quando um exemplar fica disponível) |
 | **User Story** | US-E3 |
-| **Pré-condições** | O leitor tem uma requisição, ou uma reserva disponível, dentro do prazo. |
-| **Pós-condição** | Empréstimo e exemplar `Emprestado`; data prevista de devolução = levantamento + 15 dias; a reserva, se existir, fica `Concluída`. |
-| **Requisitos** | RF-29 · RNF-R02, RNF-IF03 |
+| **Pré-condições** | Um exemplar ficou disponível (devolução, novo exemplar ou exemplar de novo em circulação) e o livro tem reservas `Em espera`. |
+| **Pós-condição** | A reserva do 1.º da fila fica `Concluída` e dá origem a um empréstimo `Emprestado`, com data de devolução = hoje + 15 dias. |
+| **Requisitos** | RF-29 · RNF-R01, RNF-R02, RNF-R03 |
 
 **Fluxo principal**
-1. O bibliotecário identifica o leitor (UC06) ou o código do exemplar.
-2. O sistema mostra as requisições e reservas por levantar desse leitor.
-3. O bibliotecário confirma a entrega do exemplar.
-4. O sistema regista o levantamento e calcula no servidor a data de devolução.
-5. O sistema mostra a data de devolução.
+1. O sistema encontra a reserva mais antiga `Em espera` desse livro.
+2. O sistema cria o empréstimo do exemplar para esse leitor e marca a reserva como `Concluída`, numa só operação.
+3. As posições dos outros leitores na fila atualizam-se.
 
 **Fluxos alternativos**
-- *2a.* A requisição expirou: não aparece (foi cancelada pelo UC24).
-- *3a.* O exemplar entregue não é o requisitado: o sistema avisa e não confirma.
-- *3b.* É uma reserva e o leitor deixou de cumprir as condições (atrasos, multas por pagar, limite de 3 livros): o sistema recusa e indica o motivo; a reserva mantém-se disponível até ao fim do prazo.
-- *4a.* Bónus: o leitor recebe a notificação com a data de devolução (UC34).
+- *1a.* O 1.º da fila já tem 3 empréstimos ativos ou multas por pagar: a reserva continua na fila e o sistema passa à seguinte.
+- *3a.* Bónus: o leitor é notificado do novo empréstimo (UC36).
 
-**Clarificações em aberto:** CL-31, CL-33
+Não há levantamento: o empréstimo começa logo (CL-37).
+
+**Clarificações:** CL-37
+
+**Relações:** «extend» UC20 (quando há reservas em espera)
 
 ### UC20 — Devolver livro
 
@@ -505,24 +511,23 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | **Ator principal** | Bibliotecário (o leitor entrega o livro ao balcão) |
 | **User Story** | US13 |
 | **Pré-condições** | Existe um empréstimo `Emprestado` do exemplar. |
-| **Pós-condição** | Empréstimo `Devolvido` com a data; multa registada se houve atraso; exemplar `Disponível`, guardado para o 1.º da fila de reservas ou fora de circulação. |
+| **Pós-condição** | Empréstimo `Devolvido` com a data; multa fechada com o valor final, se houve atraso; exemplar `Disponível`, emprestado ao 1.º da fila de reservas ou fora de circulação. |
 | **Requisitos** | RF-13 · RNF-R02, RNF-R03 |
 
 **Fluxo principal**
 1. O bibliotecário indica o código do exemplar.
-2. O sistema mostra o empréstimo: leitor, datas e dias de atraso.
+2. O sistema mostra o empréstimo: leitor, datas, dias de atraso e multa acumulada.
 3. O bibliotecário confirma a devolução.
-4. O sistema calcula a multa (**«include» UC21**).
+4. O sistema calcula o valor final da multa (**«include» UC21**).
 5. O sistema regista a devolução e liberta o exemplar.
 6. O sistema mostra o resumo: data, dias de atraso e multa.
 
 **Fluxos alternativos**
 - *2a.* Não há empréstimo ativo para o exemplar: o sistema informa e nada é registado.
 - *3a.* O exemplar está danificado: **«extend» UC22**.
-- *5a.* Há reservas em espera para o livro: o exemplar fica guardado para o 1.º da fila, cuja reserva passa a `Disponível para levantamento`. Se o exemplar tiver dano, fica fora de circulação e as reservas continuam à espera de outro exemplar.
-- *6a.* O leitor quer avaliar o livro: **«extend» UC25**.
+- *5a.* Há reservas em espera para o livro: o exemplar passa logo a empréstimo do 1.º da fila (**«extend» UC19**). Se o exemplar tiver dano, fica fora de circulação e as reservas continuam à espera de outro exemplar.
 
-**Clarificações em aberto:** CL-33, CL-39, CL-72, CL-76
+**Clarificações:** CL-33, CL-39, CL-72
 
 **Diagrama de sequência:** US13/US14 (Parte 2)
 
@@ -532,23 +537,23 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 
 | Ator e condições | |
 |---|---|
-| **Ator principal** | — (passo do UC20) |
+| **Ator principal** | — (passo do UC20 e do UC24) |
 | **User Story** | US13 |
-| **Pré-condições** | Uma devolução está a ser registada. |
-| **Pós-condição** | Se houve atraso, multa `Por pagar` do tipo `Atraso` associada ao empréstimo. |
+| **Pré-condições** | Um empréstimo passou a data de devolução. |
+| **Pós-condição** | Multa `Por pagar` do tipo `Atraso` associada ao empréstimo, com o valor atualizado. |
 | **Requisitos** | RF-13 · RNF-R02, RNF-S05 |
 
 **Fluxo principal**
-1. O servidor conta os dias de atraso: dias de calendário desde o dia seguinte à data prevista até à devolução.
-2. O servidor calcula o valor: dias × valor por dia do Regulamento, até ao valor máximo.
-3. O servidor regista a multa `Por pagar`.
+1. O servidor conta os dias de atraso: todos os dias de calendário (incluindo fins de semana e dias de fecho) desde o dia seguinte à data prevista até hoje ou até à devolução.
+2. O servidor calcula o valor: dias × valor por dia do Regulamento (0,15 €), sem valor máximo.
+3. O servidor regista a multa `Por pagar`, ou atualiza o valor se já existir.
 
 **Fluxos alternativos**
 - *1a.* Não há atraso: não é registada multa.
 
-**Clarificações em aberto:** CL-30, CL-39, CL-72, CL-73
+**Clarificações:** CL-30, CL-39, CL-72, CL-73
 
-**Relações:** incluído por UC20
+**Relações:** incluído por UC20 e UC24
 
 ### UC22 — Registar dano com fotografias
 
@@ -573,7 +578,7 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 - *2a.* Não há fotografias, ou há mais de 5: o sistema não avança.
 - *3a.* O envio falha: o sistema permite repetir sem perder a descrição nem as fotografias.
 
-**Clarificações em aberto:** CL-38
+**Clarificações:** CL-38
 
 **Relações:** «extend» UC20 (quando o exemplar está danificado)
 
@@ -597,9 +602,9 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 **Fluxos alternativos**
 - *2a.* A multa já está paga: o sistema não a deixa voltar a `Por pagar`.
 
-**Clarificações em aberto:** CL-73
+**Clarificações:** CL-73
 
-### UC24 — Expirar requisições e reservas
+### UC24 — Atualizar multas de empréstimos em atraso
 
 **Responsável:** Guilherme Gomes
 
@@ -607,19 +612,18 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 |---|---|
 | **Ator principal** | Tempo |
 | **User Story** | US-E5 |
-| **Pré-condições** | Há requisições ou reservas disponíveis com o prazo de 48 h ultrapassado. |
-| **Pós-condição** | Requisições `Cancelado` e reservas `Expirada`; cada exemplar passa ao seguinte da fila ou fica `Disponível`. |
-| **Requisitos** | RF-12, RF-16 · RNF-R02, RNF-R03 |
+| **Pré-condições** | Há empréstimos `Emprestado` com a data de devolução ultrapassada. |
+| **Pós-condição** | Cada empréstimo em atraso tem a sua multa `Por pagar` com o valor do dia. |
+| **Requisitos** | RF-13 · RNF-R02, RNF-R03 |
 
 **Fluxo principal**
-1. De hora a hora **(proposta)**, o sistema procura requisições e reservas fora de prazo (48 h corridas, na hora de Lisboa).
-2. O sistema cancela as requisições e expira as reservas.
-3. Para cada exemplar libertado, o sistema guarda-o para o 1.º da fila de reservas ou devolve-o a `Disponível`.
+1. Todos os dias, logo depois da meia-noite (hora de Portugal), o sistema procura os empréstimos em atraso.
+2. Para cada um, o sistema calcula a multa (**«include» UC21**).
 
 **Fluxos alternativos**
-- *3a.* Bónus: o leitor seguinte da fila é notificado (UC36).
+- *2a.* O empréstimo foi devolvido entretanto: a multa já tem o valor final e não muda.
 
-**Clarificações em aberto:** CL-32, CL-37, CL-79
+**Clarificações:** CL-72
 
 ---
 
@@ -633,25 +637,25 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 |---|---|
 | **Ator principal** | Leitor |
 | **User Story** | US18 |
-| **Pré-condições** | O leitor tem sessão iniciada e já devolveu este livro pelo menos uma vez. |
+| **Pré-condições** | O leitor tem sessão iniciada e tem ou já teve este livro emprestado. |
 | **Pós-condição** | Avaliação publicada (uma por leitor e por livro); média e número de avaliações do livro atualizados. |
 | **Requisitos** | RF-18 · RNF-R02 |
 
 **Fluxo principal**
-1. O leitor pede para avaliar o livro, no fim da devolução ou no histórico.
+1. O leitor pede para avaliar o livro, a partir dos seus empréstimos ou do histórico.
 2. O leitor dá de 1 a 5 estrelas e, se quiser, escreve um comentário.
-3. O sistema valida no servidor que o leitor devolveu o livro e ainda não o avaliou.
-4. O sistema verifica o comentário contra uma lista de palavras ofensivas.
-5. O sistema publica a avaliação e mostra a nova média.
+3. O sistema valida no servidor que o leitor teve o livro emprestado.
+4. O sistema publica a avaliação e mostra a nova média.
 
 **Fluxos alternativos**
-- *3a.* O leitor nunca devolveu o livro: o sistema recusa.
-- *3b.* O leitor já avaliou o livro: o sistema abre a avaliação existente (UC26).
-- *4a.* O comentário tem linguagem ofensiva: o sistema recusa e pede para reformular.
+- *3a.* O leitor nunca teve o livro emprestado: o sistema recusa.
+- *3b.* O leitor já avaliou o livro: o sistema abre a avaliação existente para a alterar (UC26).
 
-**Clarificações em aberto:** CL-50, CL-51, CL-52
+Não há filtro automático de comentários: os comentários inadequados são tratados pelo bibliotecário depois de denunciados (UC31).
 
-**Relações:** «extend» UC20 (no fim da devolução)
+**Clarificações:** CL-50, CL-51, CL-52
+
+**Relações:** «extend» UC16
 
 ### UC26 — Alterar ou eliminar avaliação
 
@@ -666,15 +670,16 @@ Um exemplar nunca é apagado, para manter o histórico de empréstimos.
 | **Requisitos** | RF-19 |
 
 **Fluxo principal**
-1. O leitor abre a sua avaliação e altera as estrelas e/ou o comentário.
-2. O sistema volta a aplicar o filtro de linguagem.
-3. O sistema guarda e recalcula a média do livro.
+1. O leitor abre a sua avaliação e altera as estrelas e/ou o comentário (pode fazê-lo sempre que quiser).
+2. O sistema guarda e recalcula a média do livro.
 
 **Fluxos alternativos**
 - *1a.* O leitor elimina a avaliação e confirma: o sistema elimina-a e recalcula a média.
 - *1b.* O comentário foi removido pelo bibliotecário: o sistema não deixa reeditá-lo.
 
 Só o autor pode alterar ou eliminar a sua avaliação.
+
+**Clarificações:** CL-50
 
 ### UC27 — Marcar avaliação como útil
 
@@ -693,10 +698,10 @@ Só o autor pode alterar ou eliminar a sua avaliação.
 2. O sistema regista a marcação e atualiza o contador.
 
 **Fluxos alternativos**
-- *1a.* O leitor já tinha marcado essa avaliação: a marcação é retirada **(proposta)**.
+- *1a.* O leitor já tinha marcado essa avaliação: a marcação é retirada (decisão do grupo).
 - *1b.* A avaliação é do próprio leitor: o sistema não permite.
 
-**Clarificações em aberto:** CL-55
+**Clarificações:** CL-55
 
 ### UC28 — Consultar avaliações do livro
 
@@ -718,7 +723,7 @@ Só o autor pode alterar ou eliminar a sua avaliação.
 **Fluxos alternativos**
 - *2a.* Não há avaliações: o sistema mostra "Ainda sem avaliações".
 
-Comentários ocultos ou removidos não aparecem.
+Comentários removidos pelo bibliotecário não aparecem.
 
 ### UC29 — Consultar Top 5
 
@@ -734,13 +739,13 @@ Comentários ocultos ou removidos não aparecem.
 
 **Fluxo principal**
 1. O utilizador escolhe o período e, se quiser, um género.
-2. O sistema calcula a média das avaliações feitas nesse período, considerando só livros com pelo menos 3 avaliações **(proposta)**.
-3. O sistema mostra os 5 livros com melhor média.
+2. O sistema junta as avaliações feitas nesse período, por livro.
+3. O sistema mostra os 5 livros com mais avaliações e notas mais altas (primeiro a média e, em caso de empate, o número de avaliações).
 
 **Fluxos alternativos**
-- *3a.* Há menos de 5 livros elegíveis: o sistema mostra os que houver, ou uma mensagem se não houver nenhum.
+- *3a.* Há menos de 5 livros avaliados no período: o sistema mostra os que houver, ou uma mensagem se não houver nenhum.
 
-**Clarificações em aberto:** CL-56, CL-57
+**Clarificações:** CL-56, CL-57
 
 ### UC30 — Denunciar comentário
 
@@ -751,19 +756,20 @@ Comentários ocultos ou removidos não aparecem.
 | **Ator principal** | Leitor |
 | **User Story** | US-E6 |
 | **Pré-condições** | O comentário está publicado e não é do próprio leitor. |
-| **Pós-condição** | Denúncia `Pendente` registada; com 3 denúncias, o comentário fica oculto até ser revisto. |
+| **Pós-condição** | Denúncia `Pendente` registada, à espera do bibliotecário. |
 | **Requisitos** | RF-28 |
 
 **Fluxo principal**
 1. O leitor denuncia um comentário e escolhe o motivo (ofensivo, spam, fora do tema).
 2. O sistema regista a denúncia.
-3. O sistema conta as denúncias do comentário; ao chegar a 3 **(proposta)**, oculta-o.
-4. O sistema agradece ao leitor.
+3. O sistema agradece ao leitor.
 
 **Fluxos alternativos**
 - *2a.* O leitor já denunciou este comentário: o sistema recusa.
 
-**Clarificações em aberto:** CL-54
+O comentário continua visível até o bibliotecário decidir (UC31).
+
+**Clarificações:** CL-52, CL-54
 
 ### UC31 — Moderar comentários denunciados
 
@@ -779,17 +785,16 @@ Comentários ocultos ou removidos não aparecem.
 
 **Fluxo principal**
 1. O bibliotecário pede a lista de comentários denunciados.
-2. O sistema mostra cada comentário, o autor, o livro e os motivos, primeiro os ocultos.
+2. O sistema mostra cada comentário, o autor, o livro e os motivos, primeiro os que têm mais denúncias.
 3. O bibliotecário decide manter ou remover.
 4. O sistema aplica a decisão e fecha as denúncias.
 
 **Fluxos alternativos**
 - *2a.* Não há denúncias pendentes: o sistema mostra uma lista vazia.
-- *3a.* O bibliotecário mantém um comentário oculto: o comentário volta a `Publicado`.
 
-A estrela da avaliação continua a contar para a média mesmo que o comentário seja removido **(proposta)**.
+A estrela da avaliação continua a contar para a média mesmo que o comentário seja removido (decisão do grupo).
 
-**Clarificações em aberto:** CL-53
+**Clarificações:** CL-53
 
 ---
 
@@ -840,14 +845,14 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 
 | Ator e condições | |
 |---|---|
-| **Ator principal** | — (sistema, após UC19 e UC20) |
+| **Ator principal** | — (sistema, após UC14, UC19 e UC20) |
 | **User Story** | US25 |
 | **Pré-condições** | O leitor tem o tipo Empréstimos ativo. |
 | **Pós-condição** | O leitor é notificado do empréstimo (com a data de devolução) ou da devolução (com a multa, se existir). |
 | **Requisitos** | RF-25 |
 
 **Fluxo principal**
-1. Um levantamento é confirmado ou uma devolução é registada.
+1. Um empréstimo é registado ou uma devolução é registada.
 2. O sistema prepara a mensagem com a data de devolução ou com o resumo e a multa.
 3. O sistema envia a notificação (**«include» UC32**).
 
@@ -864,10 +869,10 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 | **Requisitos** | RF-26 |
 
 **Fluxo principal**
-1. Todos os dias às 10h00, hora de Lisboa **(proposta)**, o sistema procura empréstimos com devolução no dia seguinte e empréstimos no 1.º dia de atraso.
+1. Todos os dias às 10h00, hora de Portugal (decisão do grupo), o sistema procura empréstimos com devolução no dia seguinte e empréstimos no 1.º dia de atraso.
 2. Para cada um, o sistema envia o lembrete ou o aviso (**«include» UC32**).
 
-**Clarificações em aberto:** CL-60
+**Clarificações:** CL-60
 
 ### UC36 — Notificar disponibilidade da reserva
 
@@ -875,12 +880,14 @@ A estrela da avaliação continua a contar para a média mesmo que o comentário
 
 | Ator e condições | |
 |---|---|
-| **Ator principal** | Tempo |
+| **Ator principal** | — (sistema, após UC19) |
 | **User Story** | US27 |
 | **Pré-condições** | O leitor tem o tipo Reservas ativo. |
-| **Pós-condição** | O leitor sabe que pode levantar o livro e quando a reserva expira. |
+| **Pós-condição** | O leitor sabe que a sua reserva passou a empréstimo e até quando o deve devolver. |
 | **Requisitos** | RF-27 |
 
 **Fluxo principal**
-1. Uma reserva passa a `Disponível para levantamento`, ou faltam 12 horas para expirar (verificado de hora a hora).
-2. O sistema envia o aviso correspondente (**«include» UC32**).
+1. Uma reserva do leitor passa a empréstimo (UC19).
+2. O sistema envia o aviso, com a data de devolução (**«include» UC32**).
+
+Como não há levantamento, deixa de haver o aviso de "12 horas antes de a reserva expirar" da US27 (CL-37).
