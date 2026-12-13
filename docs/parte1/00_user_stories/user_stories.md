@@ -47,9 +47,11 @@ Formato (slides *Requisitos e Modelação* do docente): **"Como &lt;papel&gt;, q
 | US15 | Como **Leitor** quero ver os meus empréstimos ativos e o meu histórico, e prolongar um empréstimo por mais 15 dias, desde que não esteja em atraso e não haja reservas para esse livro, para controlar os meus prazos e ter mais tempo para ler sem ir à biblioteca. | M | 5 | Consultar empréstimos e histórico; Prolongar empréstimo | RF-15 |
 | US16 | Como **Leitor** quero reservar um livro sem exemplares disponíveis, entrando numa lista de espera, para o conseguir assim que for devolvido. | M | 5 | Reservar livro | RF-16 |
 | US17 | Como **Leitor** quero consultar e cancelar as minhas reservas, vendo a minha posição na fila, para saber quanto falta e libertar o lugar se já não quiser o livro. | M | 3 | Consultar e cancelar reservas | RF-17 |
-| US-E3 | Como **Bibliotecário** quero confirmar o levantamento de um livro requisitado, para que o prazo de devolução comece a contar. | M | 3 | Confirmar levantamento | RF-29 |
-| US-E4 | Como **Bibliotecário** quero marcar uma multa como paga, para que o leitor volte a poder requisitar. | M | 1 | Marcar multa como paga | RF-30 |
-| US-E5 | Como **sistema (Tempo)** quero cancelar requisições e reservas não levantadas dentro do prazo, para libertar os exemplares. | M | 3 | Expirar requisições e reservas | RF-12 (RN-12.6), RF-16 (RN-16.5) |
+| US-E3 | Como **sistema** quero emprestar automaticamente um exemplar que fica disponível ao 1.º leitor da lista de espera, para que as reservas sejam atendidas por ordem. | M | 3 | Atribuir livro ao 1.º da lista de espera | RF-29 |
+| US-E4 | Como **Bibliotecário** quero marcar uma multa como paga, para que o leitor volte a poder requisitar e reservar. | M | 1 | Marcar multa como paga | RF-30 |
+| US-E5 | Como **sistema (Tempo)** quero atualizar todos os dias a multa dos empréstimos em atraso, para que o leitor e o bibliotecário vejam sempre o valor em dívida. | M | 3 | Atualizar multas de empréstimos em atraso | RF-13 |
+
+> **Respostas do cliente (11/12/2026).** O texto da US12 e da US27 fala em "levantar" o livro, mas o cliente esclareceu que a app não regista o levantamento: o empréstimo começa no pedido e uma reserva passa sozinha a empréstimo quando chega a vez do leitor (CL-32, CL-37, CL-79). Por isso a US-E3 e a US-E5 foram reescritas.
 
 ## WP#4 — Avaliações (Daniel)
 

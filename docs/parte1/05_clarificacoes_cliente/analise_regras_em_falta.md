@@ -1,5 +1,7 @@
 # Análise das regras de negócio em falta
 
+> 📌 **Documento histórico (11/12/2026).** O cliente já respondeu às perguntas. As regras em vigor são as das [respostas do cliente](clarificacoes.md), que em vários pontos são diferentes das propostas abaixo (por exemplo: não há levantamento, a multa é de 0,15 €/dia sem valor máximo, um exemplar em mau estado pode ser emprestado, um livro pode ter vários géneros e não há filtro automático de comentários). Este documento fica como registo da análise feita antes das respostas.
+
 > O enunciado deixa **propositadamente** regras de negócio por definir (secção 4.2). Este documento faz o levantamento dessas lacunas, ao estilo da engenharia de requisitos dos slides de MSS (leitura de documentos → análise → negociação → validação). Para cada lacuna indica:
 > - **o problema:** o que o enunciado não diz e porque é importante;
 > - **as opções** possíveis;
