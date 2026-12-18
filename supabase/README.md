@@ -1,7 +1,21 @@
 # Supabase
 
-- `migrations/` — scripts SQL numerados (tabelas, RLS, Storage)
-- `functions/` — Edge Functions
-- `seed.sql` — dados iniciais fornecidos pelos docentes
+Base de dados PostgreSQL do projeto, criada só a partir dos scripts deste repositório (RNF-S06).
 
-Criado na Fase 3 (CARD 18).
+## Ordem para recriar a base de dados
+
+Correr no SQL Editor do Supabase, por esta ordem:
+
+| Ficheiro | Conteúdo | Card |
+|---|---|---|
+| `migrations/0001_tabelas.sql` | 22 tabelas, restrições, RLS ativa, 1.ª versão do regulamento | 18 |
+| `migrations/0002_indices.sql` | índices das pesquisas | 18 |
+| `migrations/0003_rls.sql` | papéis e políticas RLS | 19 |
+| `migrations/0004_storage.sql` | buckets e políticas do Storage | 20 |
+| `migrations/0005_registo_perfil.sql` | criação do perfil no registo | 23 |
+| `seed.sql` | dados iniciais dos docentes | 21 |
+
+## Ligação da app
+
+Copiar `app/.env.example` para `app/.env` e preencher com o URL e a chave pública do projeto.
+A chave `service_role` nunca vai para a app nem para o Git.
