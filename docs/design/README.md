@@ -1,5 +1,4 @@
 # Design de UI/UX
 
-Guia visual acessível e wireframes (Fase 2 — CARDs 15 e 16).
-
-_A preencher na fase correspondente._
+- [Guia visual acessível](guia_visual.md) — cores, letra, tamanhos e componentes (CARD 15)
+- [Wireframes](wireframes/README.md) — esboço de todos os ecrãs e mapa de navegação (CARD 16)
