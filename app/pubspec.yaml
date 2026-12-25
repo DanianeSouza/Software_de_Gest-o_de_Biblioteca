@@ -44,6 +44,8 @@ dependencies:
   cached_network_image: ^4.1.2
   flutter_localizations:
     sdk: flutter
+  sqflite: ^2.4.8
+  path: ^1.9.1
 
 dev_dependencies:
   flutter_test:

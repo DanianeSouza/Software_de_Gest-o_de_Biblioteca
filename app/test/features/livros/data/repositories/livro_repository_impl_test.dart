@@ -3,6 +3,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:biblioteca/core/error/failure.dart';
+
+import '../../../../core/cache/cache_local_memoria.dart';
 import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
 import 'package:biblioteca/features/livros/data/repositories/livro_repository_impl.dart';
 import 'package:biblioteca/features/livros/domain/entities/autor.dart';
@@ -86,6 +88,69 @@ void main() {
       when(() => remote.registar(any())).thenThrow(Exception('SocketException'));
 
       await expectLater(repository.registar(livro), throwsA(Failure.semRede));
+    });
+  });
+
+  group('cópia local (card 60)', () {
+    late CacheLocalMemoria cache;
+    late LivroRepositoryImpl comCache;
+    final hora = DateTime(2026, 12, 25, 20, 5);
+    const resumo = LivroResumo(isbn: '9789720046710', titulo: 'Ensaio', autores: ['José Saramago']);
+
+    setUp(() {
+      cache = CacheLocalMemoria(agora: () => hora);
+      comCache = LivroRepositoryImpl(remote, cache: cache);
+    });
+
+    When<Future<List<LivroResumo>>> pesquisaResponde() => when(() => remote.pesquisar(
+          texto: any(named: 'texto'),
+          generoId: any(named: 'generoId'),
+          limite: any(named: 'limite'),
+          desvio: any(named: 'desvio'),
+        ));
+
+    test('sem rede: devolve a última pesquisa guardada, com a hora', () async {
+      pesquisaResponde().thenAnswer((_) async => const [resumo]);
+      await comCache.pesquisar(texto: 'ensaio');
+
+      pesquisaResponde().thenThrow(Exception('SocketException'));
+      final pagina = await comCache.pesquisar(texto: 'ensaio');
+
+      expect(pagina.livros, const [resumo]);
+      expect(pagina.copiaDe, hora);
+    });
+
+    test('sem rede e sem cópia: mensagem de rede', () async {
+      pesquisaResponde().thenThrow(Exception('SocketException'));
+
+      await expectLater(comCache.pesquisar(texto: 'outro'), throwsA(Failure.semRede));
+    });
+
+    test('erro do servidor não usa a cópia', () async {
+      pesquisaResponde().thenAnswer((_) async => const [resumo]);
+      await comCache.pesquisar(texto: 'ensaio');
+
+      pesquisaResponde().thenThrow(PostgrestException(message: 'x'));
+
+      await expectLater(
+        comCache.pesquisar(texto: 'ensaio'),
+        throwsA(LivroRepositoryImpl.pesquisaFalhou),
+      );
+    });
+
+    test('sem rede: devolve o detalhe guardado, com a hora', () async {
+      const detalhe = DetalheLivro(livro: livro, disponiveis: 2);
+      when(() => remote.obterDetalhe(any())).thenAnswer((_) async => detalhe);
+      await comCache.obterDetalhe(livro.isbn);
+
+      when(() => remote.obterDetalhe(any())).thenThrow(Exception('SocketException'));
+      final copia = await comCache.obterDetalhe(livro.isbn);
+
+      expect(copia?.livro.titulo, livro.titulo);
+      expect(copia?.livro.autores.map((a) => a.nome), ['José Saramago']);
+      expect(copia?.livro.generos, livro.generos);
+      expect(copia?.disponiveis, 2);
+      expect(copia?.copiaDe, hora);
     });
   });
 

@@ -11,6 +11,7 @@ Um ficheiro `USxx.md` por user story com: decisões de design e justificação, 
 | US9 — Exemplares | [US09.md](US09.md) | 34 |
 | US10 — Detalhe do livro (com Realtime) | [US10.md](US10.md) | 35 |
 | US11 — Pesquisar livros | [US11.md](US11.md) | 36 |
+| Cópias locais para consulta sem rede | [CARD60_copias_locais.md](CARD60_copias_locais.md) | 60 |
 
 ## Diagramas de sequência (v1 antecipada)
 

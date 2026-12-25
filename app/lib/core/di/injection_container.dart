@@ -1,6 +1,9 @@
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:biblioteca/core/cache/cache_local.dart';
+import 'package:biblioteca/core/cache/cache_local_sqflite.dart';
+
 import 'package:biblioteca/features/livros/livros_injection.dart';
 
 final sl = GetIt.instance;
@@ -13,6 +16,7 @@ final sl = GetIt.instance;
 Future<void> setupDependencies() async {
   // Externos
   sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
+  sl.registerLazySingleton<CacheLocal>(() => CacheLocalSqflite()); // card 60
 
   // Features (descomentar à medida que cada uma é criada)
   // initAuth();         // card 23 (Diogo)

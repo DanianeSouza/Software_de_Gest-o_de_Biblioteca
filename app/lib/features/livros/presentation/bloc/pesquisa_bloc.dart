@@ -58,6 +58,7 @@ class PesquisaBloc extends Bloc<PesquisaEvent, PesquisaState> {
       pagina: 0,
       mensagemErro: null,
       isbnDetalhe: null,
+      copiaDe: null,
     ));
 
     try {
@@ -67,11 +68,12 @@ class PesquisaBloc extends Bloc<PesquisaEvent, PesquisaState> {
       switch (resultado) {
         case IsbnPesquisado(:final isbn):
           emit(state.copyWith(estado: PesquisaEstado.abrirDetalhe, isbnDetalhe: isbn));
-        case PaginaLivros(:final livros, :final temMais):
+        case PaginaLivros(:final livros, :final temMais, :final copiaDe):
           emit(state.copyWith(
             estado: livros.isEmpty ? PesquisaEstado.semResultados : PesquisaEstado.resultados,
             livros: livros,
             temMais: temMais,
+            copiaDe: copiaDe,
           ));
       }
     } catch (e) {
@@ -100,6 +102,7 @@ class PesquisaBloc extends Bloc<PesquisaEvent, PesquisaState> {
         livros: [...state.livros, ...resultado.livros],
         temMais: resultado.temMais,
         pagina: pagina,
+        copiaDe: resultado.copiaDe,
       ));
     } catch (e) {
       if (pedido != _pedido) return;

@@ -17,10 +17,13 @@ enum AcaoLivro {
 /// O detalhe de um livro (US10): os dados e só o nº de exemplares disponíveis.
 /// Os códigos dos exemplares só o bibliotecário os vê, na gestão de exemplares (RN-10.2).
 class DetalheLivro extends Equatable {
-  const DetalheLivro({required this.livro, required this.disponiveis});
+  const DetalheLivro({required this.livro, required this.disponiveis, this.copiaDe});
 
   final Livro livro;
   final int disponiveis;
+
+  /// Sem rede: a hora da cópia local que está a ser mostrada (null = dados do servidor).
+  final DateTime? copiaDe;
 
   AcaoLivro acao({required bool comSessao}) {
     if (!comSessao) return AcaoLivro.entrarParaRequisitar;
@@ -34,9 +37,13 @@ class DetalheLivro extends Equatable {
         _ => '$disponiveis disponíveis',
       };
 
-  DetalheLivro copyWith({int? disponiveis}) =>
-      DetalheLivro(livro: livro, disponiveis: disponiveis ?? this.disponiveis);
+  /// Um nº novo vem do servidor (Realtime): deixa de ser uma cópia local.
+  DetalheLivro copyWith({int? disponiveis}) => DetalheLivro(
+        livro: livro,
+        disponiveis: disponiveis ?? this.disponiveis,
+        copiaDe: disponiveis == null ? copiaDe : null,
+      );
 
   @override
-  List<Object?> get props => [livro, disponiveis];
+  List<Object?> get props => [livro, disponiveis, copiaDe];
 }

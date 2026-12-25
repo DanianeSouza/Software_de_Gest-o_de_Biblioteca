@@ -21,7 +21,7 @@ import 'package:biblioteca/features/livros/presentation/bloc/pesquisa_bloc.dart'
 void initLivros() {
   // Data
   sl.registerLazySingleton(() => LivroRemoteDataSource(sl()));
-  sl.registerLazySingleton<LivroRepository>(() => LivroRepositoryImpl(sl()));
+  sl.registerLazySingleton<LivroRepository>(() => LivroRepositoryImpl(sl(), cache: sl()));
   sl.registerLazySingleton(() => ExemplarRemoteDataSource(sl()));
   sl.registerLazySingleton<ExemplarRepository>(() => ExemplarRepositoryImpl(sl()));
 
