@@ -1,0 +1,47 @@
+# Corre a análise e os testes em cada Pull Request para o main (CARD 25)
+name: Flutter
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  testes:
+    name: testes
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # O .env real não está no Git; os testes não ligam ao Supabase,
+      # por isso basta o ficheiro de exemplo para a app compilar.
+      - name: Criar o .env a partir do exemplo
+        run: cp .env.example .env
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Analisar o código
+        run: flutter analyze --no-fatal-infos
+
+      - name: Correr os testes com cobertura
+        run: flutter test --coverage
+
+      - name: Mostrar a cobertura
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lcov
+          lcov --summary coverage/lcov.info 2>&1 | tee resumo.txt
+          echo "### Cobertura dos testes (meta: 60%)" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "lines" resumo.txt >> "$GITHUB_STEP_SUMMARY"
