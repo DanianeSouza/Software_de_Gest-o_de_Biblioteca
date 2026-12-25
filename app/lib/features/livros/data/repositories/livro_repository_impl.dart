@@ -5,6 +5,7 @@ import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_so
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
+import 'package:biblioteca/features/livros/domain/entities/resultado_pesquisa.dart';
 import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
 
 /// Implementa o contrato e traduz os erros do Supabase em mensagens claras (RNF-U05).
@@ -19,6 +20,11 @@ class LivroRepositoryImpl implements LivroRepository {
   static const sessaoTerminou = Failure('A sessão terminou. Inicie sessão de novo.');
   static const soBibliotecarioConsulta =
       Failure('Só um bibliotecário pode consultar as fontes.');
+  static const pesquisaFalhou = Failure('Não foi possível pesquisar. Tente de novo.');
+
+  /// Livros por página (RN-11.3).
+  static const porPagina = 20;
+
   static const naoRegistado =
       Failure('Não foi possível registar o livro. Verifique os dados e tente de novo.');
 
@@ -67,6 +73,27 @@ class LivroRepositoryImpl implements LivroRepository {
         default:
           throw fontesIndisponiveis; // o livro pode ser registado à mão (RNF-R04)
       }
+    } catch (_) {
+      throw Failure.semRede;
+    }
+  }
+
+  @override
+  Future<PaginaLivros> pesquisar({String? texto, int? generoId, int pagina = 0}) async {
+    try {
+      // pede mais um para saber se há outra página
+      final livros = await remote.pesquisar(
+        texto: texto,
+        generoId: generoId,
+        limite: porPagina + 1,
+        desvio: pagina * porPagina,
+      );
+      return PaginaLivros(
+        livros: livros.take(porPagina).toList(),
+        temMais: livros.length > porPagina,
+      );
+    } on PostgrestException {
+      throw pesquisaFalhou;
     } catch (_) {
       throw Failure.semRede;
     }
