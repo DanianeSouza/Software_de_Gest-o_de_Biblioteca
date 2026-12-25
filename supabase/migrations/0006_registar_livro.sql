@@ -48,10 +48,14 @@ begin
   if not public.isbn13_valido(p_isbn) then
     raise exception 'ISBN inválido.' using errcode = '22023';
   end if;
-  if coalesce(array_length(p_autores, 1), 0) = 0 then
+  -- Pelo menos um autor com nome (nomes vazios não contam)
+  if not exists (select 1 from unnest(p_autores) as a where trim(a) <> '') then
     raise exception 'Indique pelo menos um autor.' using errcode = '22023';
   end if;
-  if coalesce(array_length(p_generos, 1), 0) = 0 then
+  -- Pelo menos um género, todos existentes (um id vazio ou desconhecido é recusado)
+  if coalesce(array_length(p_generos, 1), 0) = 0
+     or exists (select 1 from unnest(p_generos) as g
+                where g is null or not exists (select 1 from public.generos where id = g)) then
     raise exception 'Escolha pelo menos um género.' using errcode = '22023';
   end if;
 
