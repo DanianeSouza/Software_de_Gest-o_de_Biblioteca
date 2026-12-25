@@ -8,6 +8,7 @@ Um ficheiro `USxx.md` por user story com: decisões de design e justificação, 
 |---|---|---|
 | US6 — Registar livro | [US06.md](US06.md) | 31 |
 | US7 — Preencher dados por ISBN | [US07.md](US07.md) | 32 |
+| US8 — Atualizar livro (sem a capa) | [US08.md](US08.md) | 33 |
 | US9 — Exemplares | [US09.md](US09.md) | 34 |
 | US10 — Detalhe do livro (com Realtime) | [US10.md](US10.md) | 35 |
 | US11 — Pesquisar livros | [US11.md](US11.md) | 36 |
