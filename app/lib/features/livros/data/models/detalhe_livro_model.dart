@@ -20,4 +20,29 @@ abstract final class DetalheLivroModel {
       disponiveis: (linha?['exemplares_disponiveis'] as num?)?.toInt() ?? 0,
     );
   }
+
+  /// O mesmo formato do [fromJson] (o do PostgREST), para a cópia local (card 60).
+  static Map<String, dynamic> toJson(DetalheLivro detalhe) {
+    final livro = detalhe.livro;
+    return {
+      'isbn': livro.isbn,
+      'titulo': livro.titulo,
+      'descricao': livro.descricao,
+      'capa_path': livro.capaPath,
+      'livro_autores': [
+        for (var i = 0; i < livro.autores.length; i++)
+          {
+            'ordem': i + 1,
+            'autores': {'id': livro.autores[i].id ?? 0, 'nome': livro.autores[i].nome},
+          },
+      ],
+      'livro_generos': [
+        for (final g in livro.generos)
+          {
+            'generos': {'id': g.id, 'nome': g.nome},
+          },
+      ],
+      'disponibilidade_livros': {'exemplares_disponiveis': detalhe.disponiveis},
+    };
+  }
 }

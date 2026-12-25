@@ -10,4 +10,13 @@ abstract final class LivroResumoModel {
         capaPath: json['capa_path'] as String?,
         exemplaresDisponiveis: (json['exemplares_disponiveis'] as num?)?.toInt() ?? 0,
       );
+
+  /// O mesmo formato do [fromJson], para a cópia local (card 60).
+  static Map<String, dynamic> toJson(LivroResumo livro) => {
+        'isbn': livro.isbn,
+        'titulo': livro.titulo,
+        'capa_path': livro.capaPath,
+        'autores': livro.autores,
+        'exemplares_disponiveis': livro.exemplaresDisponiveis,
+      };
 }
