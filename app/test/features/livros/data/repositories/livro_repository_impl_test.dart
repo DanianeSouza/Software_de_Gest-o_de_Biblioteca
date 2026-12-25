@@ -13,6 +13,7 @@ import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro_resumo.dart';
+import 'package:biblioteca/features/livros/domain/entities/livro_ja_existe.dart';
 import 'package:biblioteca/features/livros/domain/usecases/atualizar_livro.dart';
 
 class MockLivroRemoteDataSource extends Mock implements LivroRemoteDataSource {}
@@ -89,6 +90,26 @@ void main() {
       when(() => remote.registar(any())).thenThrow(Exception('SocketException'));
 
       await expectLater(repository.registar(livro), throwsA(Failure.semRede));
+    });
+  });
+
+  group('extras do WP#2', () {
+    test('CA-06.4: ISBN repetido diz qual é o livro', () async {
+      when(() => remote.registar(any()))
+          .thenThrow(PostgrestException(message: 'duplicate key', code: '23505'));
+      when(() => remote.obterDetalhe(livro.isbn))
+          .thenAnswer((_) async => const DetalheLivro(livro: livro, disponiveis: 1));
+
+      await expectLater(
+        repository.registar(livro),
+        throwsA(LivroJaExiste(isbn: livro.isbn, titulo: livro.titulo)),
+      );
+    });
+
+    test('RN-07.5: sem rede, sem sugestões (e sem erro)', () async {
+      when(() => remote.sugerirAutores(any())).thenThrow(Exception('SocketException'));
+
+      expect(await repository.sugerirAutores('Tolkien'), isEmpty);
     });
   });
 

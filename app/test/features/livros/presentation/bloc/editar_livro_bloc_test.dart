@@ -4,11 +4,13 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:biblioteca/core/error/failure.dart';
 import 'package:biblioteca/features/livros/domain/entities/autor.dart';
+import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/usecases/atualizar_livro.dart';
 import 'package:biblioteca/features/livros/domain/usecases/detalhe_livro_usecases.dart';
+import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_generos.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/editar_livro_bloc.dart';
 
@@ -18,10 +20,13 @@ class MockObterGeneros extends Mock implements ObterGeneros {}
 
 class MockAtualizarLivro extends Mock implements AtualizarLivro {}
 
+class MockObterDadosIsbn extends Mock implements ObterDadosIsbn {}
+
 void main() {
   late MockObterDetalheLivro obterDetalhe;
   late MockObterGeneros obterGeneros;
   late MockAtualizarLivro atualizar;
+  late MockObterDadosIsbn obterDadosIsbn;
 
   const generos = [Genero(id: 1, nome: 'Romance')];
   final v1 = DateTime.utc(2026, 12, 25, 20);
@@ -39,6 +44,7 @@ void main() {
     obterDetalhe = MockObterDetalheLivro();
     obterGeneros = MockObterGeneros();
     atualizar = MockAtualizarLivro();
+    obterDadosIsbn = MockObterDadosIsbn();
     when(() => obterGeneros()).thenAnswer((_) async => generos);
   });
 
@@ -46,6 +52,7 @@ void main() {
         obterDetalhe: obterDetalhe,
         obterGeneros: obterGeneros,
         atualizarLivro: atualizar,
+        obterDadosIsbn: obterDadosIsbn,
       );
 
   EditarLivroState pronto(Livro l) =>
@@ -117,6 +124,45 @@ void main() {
         mensagemErro: AtualizarLivro.conflito.mensagem,
       ),
     ],
+  );
+
+  blocTest<EditarLivroBloc, EditarLivroState>(
+    'CA-08.7: mostra os valores das fontes sem mudar o livro',
+    setUp: () => when(() => obterDadosIsbn(any())).thenAnswer(
+      (_) async => DadosIsbn(
+        isbn: '9780306406157',
+        encontrado: true,
+        descricoes: const [OpcaoCampo(valor: 'Descrição nova', fontes: ['Open Library'])],
+        indisponiveis: const ['Google Books'],
+        obtidoEm: DateTime(2026),
+      ),
+    ),
+    build: criar,
+    seed: () => pronto(livro('Antigo', v1)),
+    act: (bloc) => bloc.add(const EditarLivroFontesPedidas()),
+    expect: () => [
+      EditarLivroState(
+        estado: EditarLivroEstado.aConsultarFontes,
+        livro: livro('Antigo', v1),
+        generos: generos,
+      ),
+      EditarLivroState(
+        estado: EditarLivroEstado.pronto,
+        livro: livro('Antigo', v1),
+        generos: generos,
+        dadosIsbn: DadosIsbn(
+          isbn: '9780306406157',
+          encontrado: true,
+          descricoes: const [OpcaoCampo(valor: 'Descrição nova', fontes: ['Open Library'])],
+          indisponiveis: const ['Google Books'],
+          obtidoEm: DateTime(2026),
+        ),
+        aviso: 'Google Books indisponível',
+      ),
+    ],
+    verify: (_) => verifyNever(
+      () => atualizar(isbnAtual: any(named: 'isbnAtual'), livro: any(named: 'livro')),
+    ),
   );
 
   blocTest<EditarLivroBloc, EditarLivroState>(
