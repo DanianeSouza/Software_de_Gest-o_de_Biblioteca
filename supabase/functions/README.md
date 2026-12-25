@@ -6,7 +6,9 @@
 
 ## obter-dados-isbn
 
-**Pedido:** `POST` com sessão iniciada e o corpo `{ "isbn": "9789720046710" }`.
+**Pedido:** `POST` com a sessão de um **bibliotecário** (cabeçalho `Authorization: Bearer <token da sessão>`, que o `supabase_flutter` envia sozinho) e o corpo `{ "isbn": "9789720046710" }`.
+
+**Acesso:** sem sessão, ou só com a chave pública da app, a resposta é `401`; com a sessão de um leitor, `403`. Assim ninguém gasta a quota do Google Books de fora da app.
 
 **Resposta:**
 
