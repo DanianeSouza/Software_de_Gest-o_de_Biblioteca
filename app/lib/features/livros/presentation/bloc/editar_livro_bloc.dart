@@ -2,10 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:biblioteca/core/error/failure.dart';
+import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/usecases/atualizar_livro.dart';
 import 'package:biblioteca/features/livros/domain/usecases/detalhe_livro_usecases.dart';
+import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_generos.dart';
 
 part 'editar_livro_event.dart';
@@ -20,14 +22,17 @@ class EditarLivroBloc extends Bloc<EditarLivroEvent, EditarLivroState> {
     required this.obterDetalhe,
     required this.obterGeneros,
     required this.atualizarLivro,
+    required this.obterDadosIsbn,
   }) : super(const EditarLivroState()) {
     on<EditarLivroIniciado>(_onIniciado);
     on<EditarLivroSubmetido>(_onSubmetido);
+    on<EditarLivroFontesPedidas>(_onFontesPedidas);
   }
 
   final ObterDetalheLivro obterDetalhe;
   final ObterGeneros obterGeneros;
   final AtualizarLivro atualizarLivro;
+  final ObterDadosIsbn obterDadosIsbn;
 
   static const semRedeParaEditar =
       'Sem ligação. Não é possível alterar o livro sem rede.'; // CL-83: sem escritas locais
@@ -64,6 +69,24 @@ class EditarLivroBloc extends Bloc<EditarLivroEvent, EditarLivroState> {
       }
     } catch (e) {
       emit(state.copyWith(estado: EditarLivroEstado.falhou, mensagemErro: _mensagem(e)));
+    }
+  }
+
+  /// CA-08.7: "Atualizar a partir das fontes". Só mostra os valores de cada fonte ao
+  /// lado dos atuais; nada muda até o bibliotecário escolher e guardar.
+  Future<void> _onFontesPedidas(
+    EditarLivroFontesPedidas event,
+    Emitter<EditarLivroState> emit,
+  ) async {
+    final atual = state.livro;
+    if (atual == null || state.estado == EditarLivroEstado.aGuardar) return;
+
+    emit(state.copyWith(estado: EditarLivroEstado.aConsultarFontes, dadosIsbn: null, aviso: null));
+    try {
+      final dados = await obterDadosIsbn(atual.isbn);
+      emit(state.copyWith(estado: EditarLivroEstado.pronto, dadosIsbn: dados, aviso: dados.aviso));
+    } catch (e) {
+      emit(state.copyWith(estado: EditarLivroEstado.pronto, aviso: _mensagem(e)));
     }
   }
 

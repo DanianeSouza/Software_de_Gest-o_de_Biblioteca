@@ -17,6 +17,11 @@ final class EditarLivroIniciado extends EditarLivroEvent {
   List<Object?> get props => [isbn];
 }
 
+/// "Atualizar a partir das fontes" (CA-08.7).
+final class EditarLivroFontesPedidas extends EditarLivroEvent {
+  const EditarLivroFontesPedidas();
+}
+
 /// O bibliotecário carregou em Guardar com os dados novos (pode trazer um ISBN corrigido).
 final class EditarLivroSubmetido extends EditarLivroEvent {
   const EditarLivroSubmetido(this.livro);
