@@ -7,6 +7,7 @@ import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_so
 import 'package:biblioteca/features/livros/data/repositories/livro_repository_impl.dart';
 import 'package:biblioteca/features/livros/domain/entities/autor.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
+import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro_resumo.dart';
@@ -85,6 +86,26 @@ void main() {
       when(() => remote.registar(any())).thenThrow(Exception('SocketException'));
 
       await expectLater(repository.registar(livro), throwsA(Failure.semRede));
+    });
+  });
+
+  group('obterDetalhe', () {
+    test('devolve o detalhe, ou null se o livro não existe', () async {
+      when(() => remote.obterDetalhe('9789720046710'))
+          .thenAnswer((_) async => const DetalheLivro(livro: livro, disponiveis: 2));
+      when(() => remote.obterDetalhe('9780306406157')).thenAnswer((_) async => null);
+
+      expect((await repository.obterDetalhe('9789720046710'))?.disponiveis, 2);
+      expect(await repository.obterDetalhe('9780306406157'), isNull);
+    });
+
+    test('erro do servidor: mensagem do detalhe', () async {
+      when(() => remote.obterDetalhe(any())).thenThrow(PostgrestException(message: 'x'));
+
+      await expectLater(
+        repository.obterDetalhe('9789720046710'),
+        throwsA(LivroRepositoryImpl.detalheFalhou),
+      );
     });
   });
 

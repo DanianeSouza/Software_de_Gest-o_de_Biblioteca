@@ -1,4 +1,5 @@
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
+import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/resultado_pesquisa.dart';
@@ -18,4 +19,10 @@ abstract class LivroRepository {
   /// Uma página (20 livros) da pesquisa por texto e/ou género (US11).
   /// [pagina] começa em 0.
   Future<PaginaLivros> pesquisar({String? texto, int? generoId, int pagina = 0});
+
+  /// O detalhe de um livro (ISBN-13), ou null se não existir (US10).
+  Future<DetalheLivro?> obterDetalhe(String isbn);
+
+  /// O nº de exemplares disponíveis sempre que muda (Supabase Realtime).
+  Stream<int> observarDisponiveis(String isbn);
 }

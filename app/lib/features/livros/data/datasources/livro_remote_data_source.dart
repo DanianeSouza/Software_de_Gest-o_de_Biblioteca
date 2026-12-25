@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:biblioteca/features/livros/data/models/dados_isbn_model.dart';
+import 'package:biblioteca/features/livros/data/models/detalhe_livro_model.dart';
 import 'package:biblioteca/features/livros/data/models/genero_model.dart';
 import 'package:biblioteca/features/livros/data/models/livro_model.dart';
 import 'package:biblioteca/features/livros/data/models/livro_resumo_model.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
+import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro_resumo.dart';
@@ -46,5 +50,46 @@ class LivroRemoteDataSource {
       'p_desvio': desvio,
     }) as List;
     return [for (final l in linhas) LivroResumoModel.fromJson(l as Map<String, dynamic>)];
+  }
+
+  /// O livro e o nº de disponíveis (0009). Funciona sem sessão (RN-10.1).
+  Future<DetalheLivro?> obterDetalhe(String isbn) async {
+    final linha = await client
+        .from('livros')
+        .select(DetalheLivroModel.colunas)
+        .eq('isbn', isbn)
+        .maybeSingle();
+    return linha == null ? null : DetalheLivroModel.fromJson(linha);
+  }
+
+  /// Supabase Realtime na tabela `disponibilidade_livros`, só para este ISBN.
+  /// O canal fecha quando ninguém está a ouvir (o ecrã fechou).
+  Stream<int> observarDisponiveis(String isbn) {
+    late final RealtimeChannel canal;
+    final controlo = StreamController<int>(
+      onCancel: () async {
+        await client.removeChannel(canal);
+      },
+    );
+
+    canal = client
+        .channel('disponibilidade:$isbn')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'disponibilidade_livros',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'isbn',
+            value: isbn,
+          ),
+          callback: (mudanca) {
+            final n = mudanca.newRecord['exemplares_disponiveis'];
+            controlo.add(n is num ? n.toInt() : 0);
+          },
+        )
+        .subscribe();
+
+    return controlo.stream;
   }
 }
