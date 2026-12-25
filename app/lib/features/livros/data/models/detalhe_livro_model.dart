@@ -29,6 +29,7 @@ abstract final class DetalheLivroModel {
       'titulo': livro.titulo,
       'descricao': livro.descricao,
       'capa_path': livro.capaPath,
+      'atualizado_em': livro.atualizadoEm?.toUtc().toIso8601String(),
       'livro_autores': [
         for (var i = 0; i < livro.autores.length; i++)
           {
@@ -40,6 +41,13 @@ abstract final class DetalheLivroModel {
         for (final g in livro.generos)
           {
             'generos': {'id': g.id, 'nome': g.nome},
+          },
+      ],
+      'origens_dados': [
+        for (final o in livro.origens.entries)
+          {
+            'campo': o.key.name,
+            'fontes_bibliograficas': {'nome': o.value},
           },
       ],
       'disponibilidade_livros': {'exemplares_disponiveis': detalhe.disponiveis},
