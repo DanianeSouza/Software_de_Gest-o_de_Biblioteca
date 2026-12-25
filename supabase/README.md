@@ -14,6 +14,7 @@ Correr no SQL Editor do Supabase, por esta ordem:
 | `migrations/0004_storage.sql` | buckets e políticas do Storage | 20 |
 | `migrations/0005_registo_perfil.sql` | criação do perfil no registo | 23 |
 | `migrations/0006_registar_livro.sql` | funções `isbn13_valido` e `registar_livro` (livro, autores, géneros e origens numa transação) | 31 |
+| `migrations/0007_pesquisar_livros.sql` | extensão `unaccent` e função `pesquisar_livros` (pesquisa sem acentos, paginada) | 36 |
 | `seed.sql` | dados iniciais dos docentes | 21 |
 
 ## Ligação da app
