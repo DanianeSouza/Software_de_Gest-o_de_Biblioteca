@@ -1,3 +1,4 @@
+import 'package:biblioteca/features/livros/domain/entities/autor.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
@@ -20,6 +21,9 @@ abstract class LivroRepository {
 
   /// Valores de cada fonte bibliográfica para este ISBN-13 (US7).
   Future<DadosIsbn> obterDadosIsbn(String isbn);
+
+  /// Autores que já existem com um nome parecido (RN-07.5). Sem rede devolve [].
+  Future<List<Autor>> sugerirAutores(String nome);
 
   /// Uma página (20 livros) da pesquisa por texto e/ou género (US11).
   /// [pagina] começa em 0.
