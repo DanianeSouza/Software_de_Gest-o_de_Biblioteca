@@ -24,6 +24,9 @@ Ficheiro editável: [`diagramas_sequencia/diagramas_sequencia.drawio`](diagramas
 > **v3 (25/12/2026):** com os nomes da implementação (`LivroFormIsbnSubmetido`, `obter-dados-isbn`, `registar_livro` com `p_origens`) e as fontes indisponíveis.
 ![US6/US7](diagramas_sequencia/US06_US07_registar_livro_isbn.png)
 
+### US10 — Detalhe do livro com disponibilidade ao vivo (Supabase Realtime)
+![US10](diagramas_sequencia/US10_detalhe_livro_realtime.png)
+
 ### US12 — Requisitar livro (com concorrência)
 ![US12](diagramas_sequencia/US12_requisitar_livro.png)
 
