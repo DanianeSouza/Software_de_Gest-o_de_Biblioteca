@@ -1,0 +1,27 @@
+import 'package:biblioteca/core/di/injection_container.dart';
+import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
+import 'package:biblioteca/features/livros/data/repositories/livro_repository_impl.dart';
+import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
+import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart';
+import 'package:biblioteca/features/livros/domain/usecases/obter_generos.dart';
+import 'package:biblioteca/features/livros/domain/usecases/registar_livro.dart';
+import 'package:biblioteca/features/livros/domain/usecases/validar_isbn.dart';
+import 'package:biblioteca/features/livros/presentation/bloc/livro_form_bloc.dart';
+
+/// Regista as dependências da feature livros (WP#2), chamada no injection_container.
+void initLivros() {
+  // Data
+  sl.registerLazySingleton(() => LivroRemoteDataSource(sl()));
+  sl.registerLazySingleton<LivroRepository>(() => LivroRepositoryImpl(sl()));
+
+  // Domain
+  sl.registerLazySingleton(() => const ValidarIsbn());
+  sl.registerLazySingleton(() => RegistarLivro(sl(), validarIsbn: sl()));
+  sl.registerLazySingleton(() => ObterGeneros(sl()));
+  sl.registerLazySingleton(() => ObterDadosIsbn(sl(), validarIsbn: sl()));
+
+  // Presentation: um Bloc novo cada vez que o formulário abre
+  sl.registerFactory(
+    () => LivroFormBloc(obterGeneros: sl(), obterDadosIsbn: sl(), registarLivro: sl()),
+  );
+}
