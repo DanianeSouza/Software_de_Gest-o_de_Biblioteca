@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:biblioteca/core/error/failure.dart';
 import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
+import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
@@ -13,6 +14,8 @@ class LivroRepositoryImpl implements LivroRepository {
 
   static const isbnRepetido = Failure('Já existe um livro com este ISBN.');
   static const semPermissao = Failure('Só um bibliotecário pode registar livros.');
+  static const fontesIndisponiveis =
+      Failure('Não foi possível consultar as fontes. Preencha os dados à mão.');
   static const naoRegistado =
       Failure('Não foi possível registar o livro. Verifique os dados e tente de novo.');
 
@@ -43,6 +46,17 @@ class LivroRepositoryImpl implements LivroRepository {
         default:
           throw naoRegistado;
       }
+    } catch (_) {
+      throw Failure.semRede;
+    }
+  }
+
+  @override
+  Future<DadosIsbn> obterDadosIsbn(String isbn) async {
+    try {
+      return await remote.obterDadosIsbn(isbn);
+    } on FunctionException {
+      throw fontesIndisponiveis; // o livro pode ser registado à mão (RNF-R04)
     } catch (_) {
       throw Failure.semRede;
     }

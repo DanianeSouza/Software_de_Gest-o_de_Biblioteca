@@ -1,7 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:biblioteca/features/livros/data/models/dados_isbn_model.dart';
 import 'package:biblioteca/features/livros/data/models/genero_model.dart';
 import 'package:biblioteca/features/livros/data/models/livro_model.dart';
+import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 
@@ -20,5 +22,11 @@ class LivroRemoteDataSource {
   Future<String> registar(Livro livro) async {
     final isbn = await client.rpc('registar_livro', params: LivroModel.paramsRegisto(livro));
     return isbn as String;
+  }
+
+  /// Edge Function `obter-dados-isbn` (US7). Lança FunctionException se falhar.
+  Future<DadosIsbn> obterDadosIsbn(String isbn) async {
+    final resposta = await client.functions.invoke('obter-dados-isbn', body: {'isbn': isbn});
+    return DadosIsbnModel.fromJson(resposta.data as Map<String, dynamic>);
   }
 }
