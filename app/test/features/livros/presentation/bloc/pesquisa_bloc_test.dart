@@ -71,6 +71,24 @@ void main() {
   );
 
   blocTest<PesquisaBloc, PesquisaState>(
+    'sem rede: mostra a cópia local e a hora',
+    setUp: () => responde(
+      (_) => PaginaLivros(livros: const [lusiadas], temMais: false, copiaDe: DateTime(2026, 12, 25)),
+    ),
+    build: criar,
+    act: (bloc) => bloc.add(const PesquisaPedida(texto: 'lusiadas')),
+    expect: () => [
+      const PesquisaState(estado: PesquisaEstado.aPesquisar, texto: 'lusiadas'),
+      PesquisaState(
+        estado: PesquisaEstado.resultados,
+        texto: 'lusiadas',
+        livros: const [lusiadas],
+        copiaDe: DateTime(2026, 12, 25),
+      ),
+    ],
+  );
+
+  blocTest<PesquisaBloc, PesquisaState>(
     'CA-11.6: sem resultados',
     setUp: () => responde((_) => const PaginaLivros(livros: [], temMais: false)),
     build: criar,

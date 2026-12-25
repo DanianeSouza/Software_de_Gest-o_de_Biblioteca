@@ -25,6 +25,7 @@ final class PesquisaState extends Equatable {
     this.pagina = 0,
     this.mensagemErro,
     this.isbnDetalhe,
+    this.copiaDe,
   });
 
   final PesquisaEstado estado;
@@ -43,9 +44,12 @@ final class PesquisaState extends Equatable {
   final String? mensagemErro;
   final String? isbnDetalhe;
 
+  /// Sem rede: a hora da cópia local que está a ser mostrada (null = dados do servidor).
+  final DateTime? copiaDe;
+
   static const _manter = Object();
 
-  /// [generoId], [mensagemErro] e [isbnDetalhe] podem ser postos a null de propósito.
+  /// [generoId], [mensagemErro], [isbnDetalhe] e [copiaDe] podem ser postos a null de propósito.
   PesquisaState copyWith({
     PesquisaEstado? estado,
     String? texto,
@@ -56,6 +60,7 @@ final class PesquisaState extends Equatable {
     int? pagina,
     Object? mensagemErro = _manter,
     Object? isbnDetalhe = _manter,
+    Object? copiaDe = _manter,
   }) {
     return PesquisaState(
       estado: estado ?? this.estado,
@@ -67,10 +72,11 @@ final class PesquisaState extends Equatable {
       pagina: pagina ?? this.pagina,
       mensagemErro: identical(mensagemErro, _manter) ? this.mensagemErro : mensagemErro as String?,
       isbnDetalhe: identical(isbnDetalhe, _manter) ? this.isbnDetalhe : isbnDetalhe as String?,
+      copiaDe: identical(copiaDe, _manter) ? this.copiaDe : copiaDe as DateTime?,
     );
   }
 
   @override
   List<Object?> get props =>
-      [estado, texto, generoId, generos, livros, temMais, pagina, mensagemErro, isbnDetalhe];
+      [estado, texto, generoId, generos, livros, temMais, pagina, mensagemErro, isbnDetalhe, copiaDe];
 }
