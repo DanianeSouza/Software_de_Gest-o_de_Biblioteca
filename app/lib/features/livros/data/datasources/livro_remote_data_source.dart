@@ -30,6 +30,15 @@ class LivroRemoteDataSource {
     return isbn as String;
   }
 
+  /// Função `atualizar_livro` (0010). Devolve a versão nova do livro.
+  Future<DateTime> atualizar(String isbnAtual, Livro livro) async {
+    final versao = await client.rpc(
+      'atualizar_livro',
+      params: LivroModel.paramsAtualizacao(isbnAtual, livro),
+    );
+    return DateTime.parse(versao as String);
+  }
+
   /// Edge Function `obter-dados-isbn` (US7). Lança FunctionException se falhar.
   Future<DadosIsbn> obterDadosIsbn(String isbn) async {
     final resposta = await client.functions.invoke('obter-dados-isbn', body: {'isbn': isbn});

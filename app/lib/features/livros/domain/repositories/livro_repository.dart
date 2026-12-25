@@ -13,6 +13,11 @@ abstract class LivroRepository {
   /// Lança Failure se o ISBN já existir.
   Future<Livro> registar(Livro livro);
 
+  /// Altera o livro que tem agora o ISBN [isbnAtual] (o [livro] pode trazer um ISBN
+  /// corrigido). Devolve o livro com a versão nova. Lança AtualizarLivro.conflito se
+  /// outro bibliotecário guardou entretanto (RN-08.6).
+  Future<Livro> atualizar({required String isbnAtual, required Livro livro});
+
   /// Valores de cada fonte bibliográfica para este ISBN-13 (US7).
   Future<DadosIsbn> obterDadosIsbn(String isbn);
 

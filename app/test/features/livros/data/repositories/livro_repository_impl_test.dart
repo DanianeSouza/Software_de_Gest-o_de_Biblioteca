@@ -13,6 +13,7 @@ import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro_resumo.dart';
+import 'package:biblioteca/features/livros/domain/usecases/atualizar_livro.dart';
 
 class MockLivroRemoteDataSource extends Mock implements LivroRemoteDataSource {}
 
@@ -88,6 +89,39 @@ void main() {
       when(() => remote.registar(any())).thenThrow(Exception('SocketException'));
 
       await expectLater(repository.registar(livro), throwsA(Failure.semRede));
+    });
+  });
+
+  group('atualizar (card 33)', () {
+    final versaoNova = DateTime.utc(2026, 12, 25, 21);
+
+    test('devolve o livro com a versão nova', () async {
+      when(() => remote.atualizar(any(), any())).thenAnswer((_) async => versaoNova);
+
+      final guardado = await repository.atualizar(isbnAtual: livro.isbn, livro: livro);
+
+      expect(guardado.atualizadoEm, versaoNova);
+      expect(guardado.titulo, livro.titulo);
+    });
+
+    test('CA-08.8 (40001): conflito com outro bibliotecário', () async {
+      when(() => remote.atualizar(any(), any()))
+          .thenThrow(PostgrestException(message: 'alterado', code: '40001'));
+
+      await expectLater(
+        repository.atualizar(isbnAtual: livro.isbn, livro: livro),
+        throwsA(AtualizarLivro.conflito),
+      );
+    });
+
+    test('CA-08.5 (42501): só o bibliotecário altera', () async {
+      when(() => remote.atualizar(any(), any()))
+          .thenThrow(PostgrestException(message: 'rls', code: '42501'));
+
+      await expectLater(
+        repository.atualizar(isbnAtual: livro.isbn, livro: livro),
+        throwsA(LivroRepositoryImpl.semPermissaoAlterar),
+      );
     });
   });
 
