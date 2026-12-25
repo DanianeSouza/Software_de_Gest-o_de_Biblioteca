@@ -1,0 +1,17 @@
+import 'package:biblioteca/core/di/injection_container.dart';
+import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
+import 'package:biblioteca/features/livros/data/repositories/livro_repository_impl.dart';
+import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
+import 'package:biblioteca/features/livros/domain/usecases/registar_livro.dart';
+import 'package:biblioteca/features/livros/domain/usecases/validar_isbn.dart';
+
+/// Regista as dependências da feature livros (WP#2), chamada no injection_container.
+void initLivros() {
+  // Data
+  sl.registerLazySingleton(() => LivroRemoteDataSource(sl()));
+  sl.registerLazySingleton<LivroRepository>(() => LivroRepositoryImpl(sl()));
+
+  // Domain
+  sl.registerLazySingleton(() => const ValidarIsbn());
+  sl.registerLazySingleton(() => RegistarLivro(sl(), validarIsbn: sl()));
+}

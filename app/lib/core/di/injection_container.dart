@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:biblioteca/features/livros/livros_injection.dart';
+
 final sl = GetIt.instance;
 
 /// Único ponto de injeção de dependências (RNF-D03), como no LAB03.
@@ -15,7 +17,7 @@ Future<void> setupDependencies() async {
   // Features (descomentar à medida que cada uma é criada)
   // initAuth();         // card 23 (Diogo)
   // initLeitores();     // WP#1
-  // initLivros();       // WP#2
+  initLivros();         // WP#2
   // initEmprestimos();  // WP#3
   // initAvaliacoes();   // WP#4
 }
