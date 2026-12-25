@@ -99,7 +99,11 @@ Este documento regista todas as perguntas feitas ao cliente (o docente) e as res
 | CL-78 | Um bibliotecário pode também ser leitor com a mesma conta? | Concorda: precisa de uma conta de leitor separada. | 11/12/2026 | ✅ |
 | CL-79 | Faltar ao levantamento de uma requisição tem penalização? | Não existe levantamento: assume-se sempre que o leitor levantou o livro. | 11/12/2026 | ✅ |
 | CL-81 | O modelo de domínio deve seguir o formato DDD (aggregates) ou o modelo conceptual UML? | Modelo **conceptual** de domínio em UML: 1.º classes, 2.º atributos, 3.º relações, 4.º multiplicidades. Notação: `- atributo`, `[0..1]` opcional, `[1..9]` multivalor, `/calculado` derivado, `«enumeration»` ligada por seta a tracejado (exemplo: TipoPagamento — MBWay, Transferência, Numerário). | 24/11/2026 | ✅ |
-| CL-80 | A app Flutter deve correr também na web para os computadores (o "backoffice web")? | Não perguntada: o enunciado já pede computadores (Flutter Web). | — | 🔵 |
+| CL-80 | A app Flutter deve correr também na web para os computadores (o "backoffice web")? | Não: a web já não será lecionada; a app tem de funcionar em mobile (telemóveis e tablets). | 25/12/2026 | ✅ |
+| CL-82 | É obrigatório aplicar o offline-first do documento M5 (ler e escrever sempre localmente e sincronizar depois)? | Não é obrigatório. | 25/12/2026 | ✅ |
+| CL-83 | Sem rede, é preciso guardar as alterações para as enviar mais tarde (fila de alterações)? | Não. Basta guardar cópias locais da informação relevante; escritas locais com sincronização posterior não são obrigatórias. A CL-03 mantém-se. | 25/12/2026 | ✅ |
+| CL-84 | A versão para computador pode ser Windows em vez de web (o sqflite não funciona na web)? | Não é preciso: o funcionamento em Windows, Mac ou Linux não é avaliado. | 25/12/2026 | ✅ |
+| CL-85 | É para usar o Supabase Realtime? | Sim, em uma ou duas tabelas, para demonstrar que foi implementado. | 25/12/2026 | ✅ |
 
 ## WP#5 — Notificações (bónus)
 
@@ -107,4 +111,4 @@ Este documento regista todas as perguntas feitas ao cliente (o docente) e as res
 |---|---|---|---|---|
 | CL-60 | A que horas devem ser enviados os lembretes e avisos? | Não perguntada: decisão do grupo (10h00, hora de Portugal). | — | 🔵 |
 | CL-61 | Que notificações recebe o bibliotecário? | Não perguntada: decisão do grupo (nesta versão, o bibliotecário não recebe notificações). | — | 🔵 |
-| CL-62 | Notificações também na versão web (computador)? | Não perguntada: decisão do grupo (sim, na web). | — | 🔵 |
+| CL-62 | Notificações também na versão web (computador)? | Deixa de se aplicar: só a versão mobile é avaliada (CL-80). | 25/12/2026 | ✅ |
