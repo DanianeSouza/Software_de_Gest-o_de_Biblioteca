@@ -17,6 +17,7 @@ Correr no SQL Editor do Supabase, por esta ordem:
 | `migrations/0007_pesquisar_livros.sql` | extensão `unaccent` e função `pesquisar_livros` (pesquisa sem acentos, paginada) | 36 |
 | `migrations/0008_exemplares.sql` | funções `registar_exemplar`, `retirar_exemplar` e `repor_exemplar` | 34 |
 | `migrations/0009_disponibilidade_realtime.sql` | tabela `disponibilidade_livros` (atualizada por trigger), Supabase Realtime e `pesquisar_livros` a usá-la | 35 |
+| `migrations/0010_atualizar_livro.sql` | coluna `livros.atualizado_em` e função `atualizar_livro` (corrigir ISBN, bloqueio otimista) | 33 |
 | `seed.sql` | dados iniciais dos docentes | 21 |
 
 ## Ligação da app

@@ -44,6 +44,39 @@ void main() {
     });
   });
 
+  group('LivroModel (card 33)', () {
+    test('lê a versão e a fonte de cada campo', () {
+      final livro = LivroModel.fromJson(const {
+        'isbn': '9789720046710',
+        'titulo': 'T',
+        'atualizado_em': '2026-12-25T20:00:00+00:00',
+        'origens_dados': [
+          {'campo': 'titulo', 'fontes_bibliograficas': {'nome': 'Google Books'}},
+          {'campo': 'descricao', 'fontes_bibliograficas': null},
+        ],
+      });
+
+      expect(livro.atualizadoEm, DateTime.utc(2026, 12, 25, 20));
+      expect(livro.origens, {CampoLivro.titulo: 'Google Books'});
+    });
+
+    test('paramsAtualizacao envia o ISBN atual, o novo e a versão', () {
+      final livro = Livro(
+        isbn: '9780306406157',
+        titulo: 'T',
+        autores: const [Autor(nome: 'A')],
+        generos: const [Genero(id: 1, nome: 'Romance')],
+        atualizadoEm: DateTime.utc(2026, 12, 25, 20),
+      );
+
+      final params = LivroModel.paramsAtualizacao('9780140328721', livro);
+
+      expect(params['p_isbn_atual'], '9780140328721');
+      expect(params['p_isbn_novo'], '9780306406157');
+      expect(params['p_versao'], '2026-12-25T20:00:00.000Z');
+    });
+  });
+
   group('LivroModel.paramsRegisto', () {
     test('envia os nomes dos autores e os ids dos géneros', () {
       const livro = Livro(

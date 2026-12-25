@@ -14,6 +14,7 @@ class Livro extends Equatable {
     this.descricao,
     this.capaPath,
     this.origens = const {},
+    this.atualizadoEm,
   });
 
   final String isbn;
@@ -29,6 +30,10 @@ class Livro extends Equatable {
   /// aqui foi escrito à mão: origem "Bibliotecário" (RN-07.3).
   final Map<CampoLivro, String> origens;
 
+  /// Versão do livro no servidor: a atualização só é aceite se ainda for esta (RN-08.6).
+  final DateTime? atualizadoEm;
+
   @override
-  List<Object?> get props => [isbn, titulo, autores, generos, descricao, capaPath, origens];
+  List<Object?> get props =>
+      [isbn, titulo, autores, generos, descricao, capaPath, origens, atualizadoEm];
 }

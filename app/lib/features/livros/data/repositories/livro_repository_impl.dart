@@ -11,6 +11,7 @@ import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/resultado_pesquisa.dart';
 import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
+import 'package:biblioteca/features/livros/domain/usecases/atualizar_livro.dart';
 
 /// Implementa o contrato e traduz os erros do Supabase em mensagens claras (RNF-U05).
 ///
@@ -38,8 +39,43 @@ class LivroRepositoryImpl implements LivroRepository {
   /// Livros por página (RN-11.3).
   static const porPagina = 20;
 
+  static const semPermissaoAlterar = Failure('Só um bibliotecário pode alterar livros.');
+  static const naoAtualizado =
+      Failure('Não foi possível guardar as alterações. Verifique os dados e tente de novo.');
   static const naoRegistado =
       Failure('Não foi possível registar o livro. Verifique os dados e tente de novo.');
+
+  @override
+  Future<Livro> atualizar({required String isbnAtual, required Livro livro}) async {
+    try {
+      final versao = await remote.atualizar(isbnAtual, livro);
+      return Livro(
+        isbn: livro.isbn,
+        titulo: livro.titulo,
+        autores: livro.autores,
+        generos: livro.generos,
+        descricao: livro.descricao,
+        capaPath: livro.capaPath,
+        origens: livro.origens,
+        atualizadoEm: versao,
+      );
+    } on PostgrestException catch (e) {
+      switch (e.code) {
+        case '40001': // outro bibliotecário guardou primeiro (CA-08.8)
+          throw AtualizarLivro.conflito;
+        case '23505': // o ISBN corrigido já é de outro livro
+          throw isbnRepetido;
+        case '42501':
+          throw semPermissaoAlterar;
+        case '22023':
+          throw Failure(e.message);
+        default:
+          throw naoAtualizado;
+      }
+    } catch (_) {
+      throw Failure.semRede;
+    }
+  }
 
   @override
   Future<List<Genero>> obterGeneros() async {
