@@ -5,10 +5,12 @@ import 'package:biblioteca/core/error/failure.dart';
 import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
 import 'package:biblioteca/features/livros/data/models/detalhe_livro_model.dart';
 import 'package:biblioteca/features/livros/data/models/livro_resumo_model.dart';
+import 'package:biblioteca/features/livros/domain/entities/autor.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
+import 'package:biblioteca/features/livros/domain/entities/livro_ja_existe.dart';
 import 'package:biblioteca/features/livros/domain/entities/resultado_pesquisa.dart';
 import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
 import 'package:biblioteca/features/livros/domain/usecases/atualizar_livro.dart';
@@ -64,7 +66,7 @@ class LivroRepositoryImpl implements LivroRepository {
         case '40001': // outro bibliotecário guardou primeiro (CA-08.8)
           throw AtualizarLivro.conflito;
         case '23505': // o ISBN corrigido já é de outro livro
-          throw isbnRepetido;
+          throw await _livroExistente(livro.isbn);
         case '42501':
           throw semPermissaoAlterar;
         case '22023':
@@ -95,8 +97,8 @@ class LivroRepositoryImpl implements LivroRepository {
       return livro;
     } on PostgrestException catch (e) {
       switch (e.code) {
-        case '23505': // chave duplicada
-          throw isbnRepetido;
+        case '23505': // chave duplicada: diz qual é o livro (CA-06.4)
+          throw await _livroExistente(livro.isbn);
         case '42501': // RLS: não é bibliotecário
           throw semPermissao;
         case '22023': // dados inválidos: a mensagem do servidor já é para o utilizador
@@ -184,6 +186,26 @@ class LivroRepositoryImpl implements LivroRepository {
 
   @override
   Stream<int> observarDisponiveis(String isbn) => remote.observarDisponiveis(isbn);
+
+  @override
+  Future<List<Autor>> sugerirAutores(String nome) async {
+    try {
+      return await remote.sugerirAutores(nome);
+    } catch (_) {
+      return const []; // é só uma ajuda: sem sugestões, o registo continua
+    }
+  }
+
+  /// CA-06.4: o livro que já tem este ISBN, ou a mensagem genérica se não se conseguir ler.
+  Future<Failure> _livroExistente(String isbn) async {
+    try {
+      final existente = await remote.obterDetalhe(isbn);
+      if (existente != null) {
+        return LivroJaExiste(isbn: isbn, titulo: existente.livro.titulo);
+      }
+    } catch (_) {}
+    return isbnRepetido;
+  }
 
   /// Um problema na cópia local nunca impede de mostrar os dados do servidor.
   Future<void> _guardar(String chave, Object json) async {

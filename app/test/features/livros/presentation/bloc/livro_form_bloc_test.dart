@@ -9,7 +9,9 @@ import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_generos.dart';
+import 'package:biblioteca/features/livros/domain/entities/livro_ja_existe.dart';
 import 'package:biblioteca/features/livros/domain/usecases/registar_livro.dart';
+import 'package:biblioteca/features/livros/domain/usecases/sugerir_autores.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/livro_form_bloc.dart';
 
 class MockObterGeneros extends Mock implements ObterGeneros {}
@@ -18,10 +20,13 @@ class MockRegistarLivro extends Mock implements RegistarLivro {}
 
 class MockObterDadosIsbn extends Mock implements ObterDadosIsbn {}
 
+class MockSugerirAutores extends Mock implements SugerirAutores {}
+
 void main() {
   late MockObterGeneros obterGeneros;
   late MockRegistarLivro registarLivro;
   late MockObterDadosIsbn obterDadosIsbn;
+  late MockSugerirAutores sugerirAutores;
 
   const generos = [Genero(id: 1, nome: 'Romance'), Genero(id: 2, nome: 'Policial')];
   const livro = Livro(
@@ -37,12 +42,14 @@ void main() {
     obterGeneros = MockObterGeneros();
     registarLivro = MockRegistarLivro();
     obterDadosIsbn = MockObterDadosIsbn();
+    sugerirAutores = MockSugerirAutores();
   });
 
   LivroFormBloc criar() => LivroFormBloc(
         obterGeneros: obterGeneros,
         obterDadosIsbn: obterDadosIsbn,
         registarLivro: registarLivro,
+        sugerirAutores: sugerirAutores,
       );
 
   test('começa no estado inicial, sem géneros', () {
@@ -145,6 +152,42 @@ void main() {
           estado: LivroFormEstado.pronto,
           generos: generos,
           aviso: Failure.semRede.mensagem,
+        ),
+      ],
+    );
+  });
+
+  group('extras do WP#2', () {
+    blocTest<LivroFormBloc, LivroFormState>(
+      'RN-07.5: mostra os autores parecidos que já existem',
+      setUp: () => when(() => sugerirAutores(any()))
+          .thenAnswer((_) async => const [Autor(id: 3, nome: 'J.R.R. Tolkien')]),
+      build: criar,
+      seed: () => pronto,
+      act: (bloc) => bloc.add(const LivroFormAutorEscrito('Tolkien, J. R. R.')),
+      expect: () => const [
+        LivroFormState(
+          estado: LivroFormEstado.pronto,
+          generos: generos,
+          sugestoesAutores: [Autor(id: 3, nome: 'J.R.R. Tolkien')],
+        ),
+      ],
+    );
+
+    blocTest<LivroFormBloc, LivroFormState>(
+      'CA-06.4: ISBN repetido indica o livro que já existe',
+      setUp: () => when(() => registarLivro(any()))
+          .thenThrow(LivroJaExiste(isbn: '9789720046710', titulo: 'Ensaio sobre a Cegueira')),
+      build: criar,
+      seed: () => pronto,
+      act: (bloc) => bloc.add(const LivroFormSubmetido(livro)),
+      expect: () => const [
+        LivroFormState(estado: LivroFormEstado.aEnviar, generos: generos),
+        LivroFormState(
+          estado: LivroFormEstado.falhou,
+          generos: generos,
+          mensagemErro: 'Já existe um livro com este ISBN: "Ensaio sobre a Cegueira".',
+          isbnExistente: '9789720046710',
         ),
       ],
     );

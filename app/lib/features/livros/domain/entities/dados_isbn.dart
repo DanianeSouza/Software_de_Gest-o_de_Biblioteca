@@ -42,6 +42,18 @@ class DadosIsbn extends Equatable {
 
   final DateTime obtidoEm;
 
+  static const naoEncontrado = 'Livro não encontrado nas fontes. Preencha os dados à mão.';
+
+  /// O aviso a mostrar, que nunca impede o registo (RNF-R04):
+  /// CA-07.5 nenhuma fonte conhece o ISBN · CA-07.4 "Google Books indisponível".
+  String? get aviso {
+    if (!encontrado) return naoEncontrado;
+    if (indisponiveis.isEmpty) return null;
+    return indisponiveis.length == 1
+        ? '${indisponiveis.single} indisponível'
+        : '${indisponiveis.join(' e ')} indisponíveis';
+  }
+
   @override
   List<Object?> get props =>
       [isbn, encontrado, titulos, autores, descricoes, capas, indisponiveis, obtidoEm];

@@ -22,6 +22,16 @@ final class LivroFormIsbnSubmetido extends LivroFormEvent {
   List<Object?> get props => [isbn];
 }
 
+/// O bibliotecário escreveu (ou escolheu das fontes) o nome de um autor (RN-07.5).
+final class LivroFormAutorEscrito extends LivroFormEvent {
+  const LivroFormAutorEscrito(this.nome);
+
+  final String nome;
+
+  @override
+  List<Object?> get props => [nome];
+}
+
 /// O bibliotecário carregou em Guardar.
 final class LivroFormSubmetido extends LivroFormEvent {
   const LivroFormSubmetido(this.livro);
