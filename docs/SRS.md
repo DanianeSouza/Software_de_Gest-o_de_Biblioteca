@@ -1273,7 +1273,7 @@ O modelo mostra os **conceitos do negócio** e como se relacionam, não o softwa
 
 ### 5.1 Interfaces com o utilizador
 
-- **Plataformas:** uma só app Flutter para Android, iOS e web (computador), com layout adaptável de 360 dp a 1440 px (RNF-FI01, RNF-FI02).
+- **Plataformas:** uma só app Flutter para telemóveis e tablets Android e iOS, com layout adaptável do telemóvel (360 dp) ao tablet (RNF-FI01, RNF-FI02). A versão para computador (web, Windows, Mac ou Linux) não é avaliada (CL-80, CL-84).
 - **Estilo:** Material 3; texto base ≥ 16 sp e compatível com a letra do sistema a 200%; contraste ≥ 4,5:1; áreas de toque ≥ 48 × 48 dp; ícones sempre com texto; descrições semânticas para leitor de ecrã (RNF-U01 a RNF-U05). A interface é em português de Portugal (RNF-U08).
 - **Navegação:** depois do início de sessão, o menu depende do papel (RNF-F03):
   - *Leitor:* Catálogo · Os meus empréstimos · As minhas reservas · Sugestões · Perfil;
@@ -1311,7 +1311,8 @@ O modelo mostra os **conceitos do negócio** e como se relacionam, não o softwa
 - **Autenticação:** cada pedido leva o token JWT da sessão; a app só tem a chave pública (*anon key*); a chave de administração (*service role*) só existe no servidor (RNF-F06).
 - **Autorização:** políticas RLS em todas as tabelas e buckets (RNF-F03).
 - **Sincronização:** os dados vêm sempre do servidor; os prazos, os estados e as multas nunca são calculados na app (RNF-R02).
-- **Sem rede:** a app mostra a última versão guardada do catálogo, dos empréstimos e das reservas, em modo de leitura, com a hora da última sincronização. As ações que alteram dados (requisitar, reservar, avaliar…) precisam de rede: a app informa o utilizador e mantém o que foi escrito (RNF-R06, RNF-R05).
+- **Sem rede:** a app mostra a última versão guardada do catálogo, dos empréstimos e das reservas, em modo de leitura, com a hora da última sincronização. Estas cópias ficam numa base de dados local (sqflite). As ações que alteram dados (requisitar, reservar, avaliar…) precisam de rede: a app informa o utilizador e mantém o que foi escrito; não há escritas locais para sincronizar mais tarde (RNF-R06, RNF-R05, CL-82, CL-83).
+- **Atualização ao vivo:** o nº de exemplares disponíveis de um livro chega pelo Supabase Realtime, a partir da tabela `disponibilidade_livros`, que não tem códigos de exemplares (RNF-I04, CL-85).
 - **Consumo de dados:** listas paginadas (20 itens), capas em miniatura (≤ 30 KB), imagens em cache e fotografias comprimidas (≤ 500 KB) (RNF-P01, RNF-P02).
 
 ---
@@ -1436,6 +1437,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 | RNF-I01 | Backend em Supabase: PostgreSQL, Auth, Storage e Edge Functions. | §3 "O backend é a Supabase" |
 | RNF-I02 | Código, estrutura da base de dados e Edge Functions num repositório Git. | §3 |
 | RNF-I03 | Imagens no Supabase Storage: capas públicas; fotografias de leitores e de danos privadas. | §2; §8 |
+| RNF-I04 | Supabase Realtime em pelo menos uma tabela: o nº de exemplares disponíveis de um livro atualiza-se sozinho no ecrã. | CL-85 |
 
 #### Interface
 
@@ -1449,7 +1451,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 
 | ID | Requisito | Origem |
 |---|---|---|
-| RNF-FI01 | Funciona em telemóveis Android e iPhone, tablets e computadores (web). | §2 "Android e iPhone, como tablets e computadores" |
+| RNF-FI01 | Funciona em telemóveis e tablets Android e iPhone. A versão para computador não é avaliada. | §2 "Android e iPhone, como tablets e computadores"; CL-80, CL-84 |
 | RNF-FI02 | O layout adapta-se ao tamanho do ecrã. | idem |
 | RNF-FI03 | Versões mínimas: Android 8.0 e iOS 13. **(decisão do grupo)** | §2 |
 
@@ -1471,10 +1473,11 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 
 ```
 ┌──────────────────────────────┐        HTTPS / JSON        ┌───────────────────────────────────────┐
-│  App Flutter (Android, iOS,  │ ─────────────────────────▶ │  Supabase                             │
-│  web)                        │                            │  · Auth (sessão, papel)               │
+│  App Flutter (Android e iOS: │ ─────────────────────────▶ │  Supabase                             │
+│  telemóveis e tablets)       │                            │  · Auth (sessão, papel)               │
 │  presentation → domain →     │ ◀───────────────────────── │  · PostgreSQL + RLS + funções SQL     │
-│  data                        │                            │  · Storage (capas, fotos)             │
+│  data                        │                            │  · Realtime (disponibilidade)         │
+│                              │                            │  · Storage (capas, fotos)             │
 └──────────────────────────────┘                            │  · Edge Functions ──▶ Google Books    │
                 ▲                                           │                   ──▶ Open Library    │
                 │ notificação (bónus)                       │  · tarefas agendadas (pg_cron)        │
@@ -1530,7 +1533,8 @@ lib/
 | AD4 | RLS em todas as tabelas e buckets | A segurança não depende da interface | RNF-F01, RNF-F03 |
 | AD5 | Regulamento numa tabela | Mudar um prazo ou um valor não exige nova versão da app | RNF-S05 |
 | AD6 | Clean Architecture + Bloc/Cubit + `get_it` | Código testável e organizado por feature, como nos labs | RNF-S01, RNF-S02, RNF-D02, RNF-D03 |
-| AD7 | Cache local de imagens e dos últimos dados consultados | Menos dados móveis e consulta sem rede | RNF-P01, RNF-P02, RNF-R06 |
+| AD7 | Cópias locais (sqflite) dos últimos dados consultados e cache de imagens; sem escritas locais | Menos dados móveis e consulta sem rede; o offline-first completo não é pedido (CL-82, CL-83) | RNF-P01, RNF-P02, RNF-R06 |
+| AD8 | Supabase Realtime numa tabela só com o ISBN e o nº de disponíveis (`disponibilidade_livros`), mantida por trigger | Atualização ao vivo sem enviar os códigos dos exemplares aos leitores (RN-10.2) | RNF-I04 |
 
 ---
 

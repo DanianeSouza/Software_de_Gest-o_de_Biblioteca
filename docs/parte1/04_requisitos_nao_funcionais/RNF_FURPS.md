@@ -89,6 +89,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 | RNF-I01 | Backend em Supabase: PostgreSQL, Auth, Storage e Edge Functions. | §3 "O backend é a Supabase" |
 | RNF-I02 | Código, estrutura da base de dados e Edge Functions num repositório Git. | §3 |
 | RNF-I03 | Imagens no Supabase Storage: capas públicas; fotografias de leitores e de danos privadas. | §2; §8 |
+| RNF-I04 | Supabase Realtime em pelo menos uma tabela: o nº de exemplares disponíveis de um livro atualiza-se sozinho no ecrã. | CL-85 |
 
 ### Interface
 
@@ -102,7 +103,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 
 | ID | Requisito | Origem |
 |---|---|---|
-| RNF-FI01 | Funciona em telemóveis Android e iPhone, tablets e computadores (web). | §2 "Android e iPhone, como tablets e computadores" |
+| RNF-FI01 | Funciona em telemóveis e tablets Android e iPhone. A versão para computador não é avaliada. | §2 "Android e iPhone, como tablets e computadores"; CL-80, CL-84 |
 | RNF-FI02 | O layout adapta-se ao tamanho do ecrã. | idem |
 | RNF-FI03 | Versões mínimas: Android 8.0 e iOS 13. **(decisão do grupo)** | §2 |
 

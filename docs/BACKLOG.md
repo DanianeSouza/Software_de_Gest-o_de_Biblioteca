@@ -309,7 +309,7 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
   - [ ] **+ Design:** Flutter, Bloc/Cubit, Clean Architecture (como nos labs do prof. Carlos)
   - [ ] **+ Implementação:** backend Supabase; regras de negócio no servidor (Edge Functions / funções SQL); código e esquema da BD no Git
   - [ ] **+ Interface:** Google Books e Open Library; FCM (bónus)
-  - [ ] **+ Físicos:** Android, iPhone, tablets e computadores (web)
+  - [ ] **+ Físicos:** telemóveis e tablets Android e iPhone (a versão para computador não é avaliada, CL-80)
 - **Critério de conclusão:** `04_requisitos_nao_funcionais/RNF_FURPS.md` com todos os RNF mensuráveis e com origem indicada.
 - **Depende de:** CARD 03
 
@@ -506,7 +506,7 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
   - [ ] `Supabase.initialize` com `.env`
   - [ ] `AppBlocObserver`
   - [ ] `analysis_options.yaml` com regras de lint
-- **Critério de conclusão:** a app corre em Android e na web e liga ao Supabase do grupo.
+- **Critério de conclusão:** a app corre em Android e liga ao Supabase do grupo.
 - **Depende de:** CARD 18
 
 ---
@@ -626,7 +626,7 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
 
 | Card | Título | Específico |
 |---|---|---|
-| CARD 49 | Configurar o Firebase Cloud Messaging | Projeto Firebase; Android/iOS/web; guardar o token do dispositivo no Supabase |
+| CARD 49 | Configurar o Firebase Cloud Messaging | Projeto Firebase; Android/iOS; guardar o token do dispositivo no Supabase |
 | CARD 50 | US23 — Notificações com a app fechada e abertura do ecrã certo | Deep link a partir da notificação; diagrama de sequência |
 | CARD 51 | US24 — Escolher os tipos de notificação | Preferências por leitor |
 | CARD 52 | US25 — Notificar empréstimo e devolução (com multa) | Edge Function chamada após o empréstimo/devolução |
@@ -644,7 +644,7 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
 - **Revisor:** Daniane
 - **Checklist:**
   - [ ] Percurso completo: registar livro → requisitar → devolver com atraso → avaliar → Top 5
-  - [ ] Testar em Android, iPhone (se houver), tablet e web
+  - [ ] Testar em Android, iPhone (se houver) e tablet
   - [ ] Testar com rede fraca/sem rede e com letra do sistema aumentada
   - [ ] Registar os defeitos encontrados como issues com a label `bug`
 - **Depende de:** CARDs 26–48
@@ -661,6 +661,37 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
   - [ ] Cada RNF da Parte 1 verificado e com evidência (print, teste ou medição)
   - [ ] Matriz de rastreabilidade atualizada com os cards da Parte 2
 - **Depende de:** CARD 55
+
+---
+
+### CARD 60 — Cópias locais para consulta sem rede
+
+- **Tipo:** `frontend` `fase-7`
+- **Responsável:** Daniane (base em `core/` e WP#2); cada WP guarda os seus dados
+- **Revisor:** Guilherme
+- **Origem:** resposta do docente ao documento M5 (CL-82, CL-83); RNF-R06, AD7
+- **Descrição:** sem rede, a app mostra a última versão guardada do que é relevante, em modo de leitura, com a hora da última atualização. Não há escritas locais nem sincronização posterior.
+- **Checklist:**
+  - [ ] Base de dados local (`sqflite`) em `core/` e serviço de ligação à rede
+  - [ ] WP#2: última pesquisa do catálogo e detalhes de livros abertos
+  - [ ] WP#3: os meus empréstimos e as minhas reservas
+  - [ ] Sem rede: mensagem com a hora da última atualização; as ações que alteram dados ficam bloqueadas com uma mensagem clara
+  - [ ] Testes do datasource local e do repositório (com rede / sem rede)
+- **Depende de:** CARDs 31–36 (WP#2) e 37–42 (WP#3)
+
+---
+
+### CARD 61 — Supabase Realtime (1 ou 2 tabelas)
+
+- **Tipo:** `backend` `frontend` `fase-7`
+- **Responsável:** Daniane (disponibilidade dos livros, no card 35); 2.ª tabela a combinar com o WP#3
+- **Revisor:** Guilherme
+- **Origem:** resposta do docente ao documento M5 (CL-85); RNF-I04, AD8
+- **Checklist:**
+  - [x] `disponibilidade_livros` publicada no Realtime (migração `0009`); o detalhe do livro atualiza o nº de disponíveis sozinho
+  - [ ] (opcional) 2.ª tabela do WP#3, por exemplo o estado das reservas do leitor
+  - [ ] Demonstração com 2 telemóveis: emprestar num, ver o nº mudar no outro
+- **Depende de:** CARD 35
 
 ---
 
