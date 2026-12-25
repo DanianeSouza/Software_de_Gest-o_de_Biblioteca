@@ -1,7 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:biblioteca/core/cache/cache_local.dart';
 import 'package:biblioteca/core/error/failure.dart';
 import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
+import 'package:biblioteca/features/livros/data/models/detalhe_livro_model.dart';
+import 'package:biblioteca/features/livros/data/models/livro_resumo_model.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
@@ -10,9 +13,17 @@ import 'package:biblioteca/features/livros/domain/entities/resultado_pesquisa.da
 import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
 
 /// Implementa o contrato e traduz os erros do Supabase em mensagens claras (RNF-U05).
+///
+/// A pesquisa e o detalhe ficam guardados no [cache]: sem rede, devolve essa cópia
+/// com a hora (card 60, CL-83). Um erro do servidor (não da rede) nunca usa a cópia.
 class LivroRepositoryImpl implements LivroRepository {
-  const LivroRepositoryImpl(this.remote);
+  const LivroRepositoryImpl(this.remote, {this.cache});
   final LivroRemoteDataSource remote;
+  final CacheLocal? cache;
+
+  static String chavePesquisa(String? texto, int? generoId, int pagina) =>
+      'pesquisa|${texto ?? ''}|${generoId ?? ''}|$pagina';
+  static String chaveDetalhe(String isbn) => 'detalhe|$isbn';
 
   static const isbnRepetido = Failure('Já existe um livro com este ISBN.');
   static const semPermissao = Failure('Só um bibliotecário pode registar livros.');
@@ -90,28 +101,66 @@ class LivroRepositoryImpl implements LivroRepository {
         limite: porPagina + 1,
         desvio: pagina * porPagina,
       );
-      return PaginaLivros(
+      final resultado = PaginaLivros(
         livros: livros.take(porPagina).toList(),
         temMais: livros.length > porPagina,
       );
+      await _guardar(chavePesquisa(texto, generoId, pagina), {
+        'livros': [for (final l in resultado.livros) LivroResumoModel.toJson(l)],
+        'temMais': resultado.temMais,
+      });
+      return resultado;
     } on PostgrestException {
       throw pesquisaFalhou;
     } catch (_) {
-      throw Failure.semRede;
+      final copia = await _ler(chavePesquisa(texto, generoId, pagina));
+      if (copia == null) throw Failure.semRede;
+      final json = copia.json as Map<String, dynamic>;
+      return PaginaLivros(
+        livros: [
+          for (final l in json['livros'] as List) LivroResumoModel.fromJson(l as Map<String, dynamic>),
+        ],
+        temMais: json['temMais'] as bool? ?? false,
+        copiaDe: copia.guardadoEm,
+      );
     }
   }
 
   @override
   Future<DetalheLivro?> obterDetalhe(String isbn) async {
     try {
-      return await remote.obterDetalhe(isbn);
+      final detalhe = await remote.obterDetalhe(isbn);
+      if (detalhe != null) await _guardar(chaveDetalhe(isbn), DetalheLivroModel.toJson(detalhe));
+      return detalhe;
     } on PostgrestException {
       throw detalheFalhou;
     } catch (_) {
-      throw Failure.semRede;
+      final copia = await _ler(chaveDetalhe(isbn));
+      if (copia == null) throw Failure.semRede;
+      final detalhe = DetalheLivroModel.fromJson(copia.json as Map<String, dynamic>);
+      return DetalheLivro(
+        livro: detalhe.livro,
+        disponiveis: detalhe.disponiveis,
+        copiaDe: copia.guardadoEm,
+      );
     }
   }
 
   @override
   Stream<int> observarDisponiveis(String isbn) => remote.observarDisponiveis(isbn);
+
+  /// Um problema na cópia local nunca impede de mostrar os dados do servidor.
+  Future<void> _guardar(String chave, Object json) async {
+    try {
+      await cache?.guardar(chave, json);
+    } catch (_) {}
+  }
+
+  Future<EntradaCache?> _ler(String chave) async {
+    try {
+      return await cache?.ler(chave);
+    } catch (_) {
+      return null;
+    }
+  }
 }

@@ -10,15 +10,18 @@ sealed class ResultadoPesquisa extends Equatable {
 
 /// Uma página de resultados (20 livros, RN-11.3).
 final class PaginaLivros extends ResultadoPesquisa {
-  const PaginaLivros({required this.livros, required this.temMais});
+  const PaginaLivros({required this.livros, required this.temMais, this.copiaDe});
 
   final List<LivroResumo> livros;
 
   /// Há mais resultados para carregar ao descer (CA-11.5).
   final bool temMais;
 
+  /// Sem rede: a hora da cópia local que está a ser mostrada (null = dados do servidor).
+  final DateTime? copiaDe;
+
   @override
-  List<Object?> get props => [livros, temMais];
+  List<Object?> get props => [livros, temMais, copiaDe];
 }
 
 /// O texto escrito era um ISBN válido: abre o detalhe deste ISBN-13.
