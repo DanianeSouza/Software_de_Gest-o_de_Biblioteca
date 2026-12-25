@@ -4,8 +4,10 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:biblioteca/core/error/failure.dart';
 import 'package:biblioteca/features/livros/domain/entities/autor.dart';
+import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
+import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_generos.dart';
 import 'package:biblioteca/features/livros/domain/usecases/registar_livro.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/livro_form_bloc.dart';
@@ -14,9 +16,12 @@ class MockObterGeneros extends Mock implements ObterGeneros {}
 
 class MockRegistarLivro extends Mock implements RegistarLivro {}
 
+class MockObterDadosIsbn extends Mock implements ObterDadosIsbn {}
+
 void main() {
   late MockObterGeneros obterGeneros;
   late MockRegistarLivro registarLivro;
+  late MockObterDadosIsbn obterDadosIsbn;
 
   const generos = [Genero(id: 1, nome: 'Romance'), Genero(id: 2, nome: 'Policial')];
   const livro = Livro(
@@ -31,10 +36,14 @@ void main() {
   setUp(() {
     obterGeneros = MockObterGeneros();
     registarLivro = MockRegistarLivro();
+    obterDadosIsbn = MockObterDadosIsbn();
   });
 
-  LivroFormBloc criar() =>
-      LivroFormBloc(obterGeneros: obterGeneros, registarLivro: registarLivro);
+  LivroFormBloc criar() => LivroFormBloc(
+        obterGeneros: obterGeneros,
+        obterDadosIsbn: obterDadosIsbn,
+        registarLivro: registarLivro,
+      );
 
   test('começa no estado inicial, sem géneros', () {
     expect(criar().state, const LivroFormState());
@@ -60,6 +69,83 @@ void main() {
       expect: () => [
         const LivroFormState(estado: LivroFormEstado.aCarregarGeneros),
         LivroFormState(estado: LivroFormEstado.falhou, mensagemErro: Failure.semRede.mensagem),
+      ],
+    );
+  });
+
+  group('LivroFormIsbnSubmetido', () {
+    const consultar = LivroFormState(estado: LivroFormEstado.aConsultarIsbn, generos: generos);
+    DadosIsbn dados({bool encontrado = true, List<String> indisponiveis = const []}) => DadosIsbn(
+          isbn: '9789720046710',
+          encontrado: encontrado,
+          titulos: encontrado
+              ? const [OpcaoCampo(valor: 'Ensaio sobre a Cegueira', fontes: ['Open Library'])]
+              : const [],
+          indisponiveis: indisponiveis,
+          obtidoEm: DateTime(2026),
+        );
+
+    blocTest<LivroFormBloc, LivroFormState>(
+      'CA-07.1: mostra os valores das fontes, sem aviso',
+      setUp: () => when(() => obterDadosIsbn(any())).thenAnswer((_) async => dados()),
+      build: criar,
+      seed: () => pronto,
+      act: (bloc) => bloc.add(const LivroFormIsbnSubmetido('9789720046710')),
+      expect: () => [
+        consultar,
+        LivroFormState(estado: LivroFormEstado.pronto, generos: generos, dadosIsbn: dados()),
+      ],
+    );
+
+    blocTest<LivroFormBloc, LivroFormState>(
+      'CA-07.4: "Google Books indisponível"',
+      setUp: () => when(() => obterDadosIsbn(any()))
+          .thenAnswer((_) async => dados(indisponiveis: ['Google Books'])),
+      build: criar,
+      seed: () => pronto,
+      act: (bloc) => bloc.add(const LivroFormIsbnSubmetido('9789720046710')),
+      expect: () => [
+        consultar,
+        LivroFormState(
+          estado: LivroFormEstado.pronto,
+          generos: generos,
+          dadosIsbn: dados(indisponiveis: ['Google Books']),
+          aviso: 'Google Books indisponível',
+        ),
+      ],
+    );
+
+    blocTest<LivroFormBloc, LivroFormState>(
+      'CA-07.5: nenhuma fonte conhece o ISBN',
+      setUp: () =>
+          when(() => obterDadosIsbn(any())).thenAnswer((_) async => dados(encontrado: false)),
+      build: criar,
+      seed: () => pronto,
+      act: (bloc) => bloc.add(const LivroFormIsbnSubmetido('9789720046710')),
+      expect: () => [
+        consultar,
+        LivroFormState(
+          estado: LivroFormEstado.pronto,
+          generos: generos,
+          dadosIsbn: dados(encontrado: false),
+          aviso: LivroFormBloc.naoEncontrado,
+        ),
+      ],
+    );
+
+    blocTest<LivroFormBloc, LivroFormState>(
+      'falha a consulta: fica pronto para preencher à mão',
+      setUp: () => when(() => obterDadosIsbn(any())).thenThrow(Failure.semRede),
+      build: criar,
+      seed: () => pronto,
+      act: (bloc) => bloc.add(const LivroFormIsbnSubmetido('9789720046710')),
+      expect: () => [
+        consultar,
+        LivroFormState(
+          estado: LivroFormEstado.pronto,
+          generos: generos,
+          aviso: Failure.semRede.mensagem,
+        ),
       ],
     );
   });
