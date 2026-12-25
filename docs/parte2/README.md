@@ -2,6 +2,15 @@
 
 Um ficheiro `USxx.md` por user story com: decisões de design e justificação, diagrama de sequência (quando a US envolve mais do que a app e a base de dados), rastreabilidade para a Parte 1, testes e evidência da demonstração (Enunciado, secção 7).
 
+## User stories
+
+| US | Ficheiro | Card |
+|---|---|---|
+| US6 — Registar livro | [US06.md](US06.md) | 31 |
+| US7 — Preencher dados por ISBN | [US07.md](US07.md) | 32 |
+| US9 — Exemplares | [US09.md](US09.md) | 34 |
+| US11 — Pesquisar livros | [US11.md](US11.md) | 36 |
+
 ## Diagramas de sequência (v1 antecipada)
 
 > **v2 (11/12/2026):** atualizados com as respostas do cliente: a requisição cria logo o empréstimo (não há levantamento), a multa é de 0,15 €/dia sem máximo e já existe antes da devolução, e na devolução o exemplar passa logo ao 1.º da lista de espera. No registo por ISBN, o bibliotecário escolhe o valor de cada fonte.
@@ -11,6 +20,7 @@ Feitos já na Parte 1 para ajudar no levantamento de requisitos e nas perguntas 
 Ficheiro editável: [`diagramas_sequencia/diagramas_sequencia.drawio`](diagramas_sequencia/diagramas_sequencia.drawio) (uma página por US).
 
 ### US6/US7 — Registar livro a partir do ISBN (várias fontes)
+> **v3 (25/12/2026):** com os nomes da implementação (`LivroFormIsbnSubmetido`, `obter-dados-isbn`, `registar_livro` com `p_origens`) e as fontes indisponíveis.
 ![US6/US7](diagramas_sequencia/US06_US07_registar_livro_isbn.png)
 
 ### US12 — Requisitar livro (com concorrência)
