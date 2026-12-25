@@ -5,6 +5,7 @@ import 'package:biblioteca/features/livros/data/repositories/exemplar_repository
 import 'package:biblioteca/features/livros/data/repositories/livro_repository_impl.dart';
 import 'package:biblioteca/features/livros/domain/repositories/exemplar_repository.dart';
 import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
+import 'package:biblioteca/features/livros/domain/usecases/atualizar_livro.dart';
 import 'package:biblioteca/features/livros/domain/usecases/detalhe_livro_usecases.dart';
 import 'package:biblioteca/features/livros/domain/usecases/gerir_exemplares.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart';
@@ -13,6 +14,7 @@ import 'package:biblioteca/features/livros/domain/usecases/pesquisar_livros.dart
 import 'package:biblioteca/features/livros/domain/usecases/registar_livro.dart';
 import 'package:biblioteca/features/livros/domain/usecases/validar_isbn.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/detalhe_livro_bloc.dart';
+import 'package:biblioteca/features/livros/presentation/bloc/editar_livro_bloc.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/exemplares_bloc.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/livro_form_bloc.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/pesquisa_bloc.dart';
@@ -28,6 +30,7 @@ void initLivros() {
   // Domain
   sl.registerLazySingleton(() => const ValidarIsbn());
   sl.registerLazySingleton(() => RegistarLivro(sl(), validarIsbn: sl()));
+  sl.registerLazySingleton(() => AtualizarLivro(sl(), validarIsbn: sl()));
   sl.registerLazySingleton(() => ObterGeneros(sl()));
   sl.registerLazySingleton(() => ObterDadosIsbn(sl(), validarIsbn: sl()));
   sl.registerLazySingleton(() => PesquisarLivros(sl(), validarIsbn: sl()));
@@ -44,6 +47,9 @@ void initLivros() {
   );
   sl.registerFactory(() => PesquisaBloc(pesquisarLivros: sl(), obterGeneros: sl()));
   sl.registerFactory(() => DetalheLivroBloc(obterDetalhe: sl(), observarDisponiveis: sl()));
+  sl.registerFactory(
+    () => EditarLivroBloc(obterDetalhe: sl(), obterGeneros: sl(), atualizarLivro: sl()),
+  );
   sl.registerFactory(
     () => ExemplaresBloc(
       obterExemplares: sl(),
