@@ -1,0 +1,50 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:biblioteca/core/error/failure.dart';
+import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
+import 'package:biblioteca/features/livros/domain/entities/genero.dart';
+import 'package:biblioteca/features/livros/domain/entities/livro.dart';
+import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
+
+/// Implementa o contrato e traduz os erros do Supabase em mensagens claras (RNF-U05).
+class LivroRepositoryImpl implements LivroRepository {
+  const LivroRepositoryImpl(this.remote);
+  final LivroRemoteDataSource remote;
+
+  static const isbnRepetido = Failure('Já existe um livro com este ISBN.');
+  static const semPermissao = Failure('Só um bibliotecário pode registar livros.');
+  static const naoRegistado =
+      Failure('Não foi possível registar o livro. Verifique os dados e tente de novo.');
+
+  @override
+  Future<List<Genero>> obterGeneros() async {
+    try {
+      return await remote.obterGeneros();
+    } on PostgrestException {
+      throw const Failure('Não foi possível carregar os géneros. Tente de novo.');
+    } catch (_) {
+      throw Failure.semRede;
+    }
+  }
+
+  @override
+  Future<Livro> registar(Livro livro) async {
+    try {
+      await remote.registar(livro);
+      return livro;
+    } on PostgrestException catch (e) {
+      switch (e.code) {
+        case '23505': // chave duplicada
+          throw isbnRepetido;
+        case '42501': // RLS: não é bibliotecário
+          throw semPermissao;
+        case '22023': // dados inválidos: a mensagem do servidor já é para o utilizador
+          throw Failure(e.message);
+        default:
+          throw naoRegistado;
+      }
+    } catch (_) {
+      throw Failure.semRede;
+    }
+  }
+}
