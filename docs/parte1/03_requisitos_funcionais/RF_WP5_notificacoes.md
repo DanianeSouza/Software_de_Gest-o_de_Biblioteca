@@ -6,7 +6,7 @@
 
 **Contexto técnico:** as notificações são enviadas através do **Firebase Cloud Messaging (FCM)** (enunciado §3). Os envios são feitos no servidor (Edge Functions e tarefas agendadas), nunca pela app.
 
-**Plataformas:** as notificações no iPhone exigem uma conta Apple Developer paga. Como o grupo não a tem, o bónus é feito para **Android e web**. No iPhone, a app funciona na mesma e as notificações ficam na lista dentro da app (RN-23.3).
+**Plataformas:** as notificações no iPhone exigem uma conta Apple Developer paga. Como o grupo não a tem, o bónus é feito para **Android** (só a versão mobile é avaliada, CL-80). No iPhone, a app funciona na mesma e as notificações ficam na lista dentro da app (RN-23.3).
 
 **Tarefa agendada no servidor** (pg_cron, hora de Portugal, RNF-R02):
 - **diária, às 10h00:** lembretes e avisos de atraso (RF-26).
@@ -30,7 +30,7 @@ O aviso de reserva (RF-27) não precisa de tarefa agendada: é enviado no moment
 **Regras de negócio**
 - **RN-23.1** O dispositivo regista o seu token FCM ao iniciar sessão e remove-o ao terminar sessão.
 - **RN-23.2** Cada notificação leva o destino (ex.: detalhe do empréstimo X); ao tocar, a app abre esse ecrã.
-- **RN-23.3** Todas as notificações ficam também numa lista dentro da app (útil na web, no iPhone e com notificações desligadas). **(decisão do grupo, CL-62)**
+- **RN-23.3** Todas as notificações ficam também numa lista dentro da app (útil no iPhone e com notificações desligadas). **(decisão do grupo)**
 - **RN-23.4** Um utilizador pode ter vários dispositivos, cada um com o seu token. Os tokens que o FCM devolve como inválidos são apagados pelo servidor.
 - **RN-23.5** Cada utilizador só lê as suas notificações e os seus tokens (RLS; RNF-F01, RNF-F03).
 - **RN-23.6** O texto mostrado no telemóvel (incluindo o ecrã de bloqueio) não inclui o título do livro, porque o histórico de leituras é privado (RNF-F01). O título aparece só dentro da app. **(decisão do grupo)**
