@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:biblioteca/core/error/failure.dart';
 import 'package:biblioteca/features/livros/data/datasources/livro_remote_data_source.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
+import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/resultado_pesquisa.dart';
@@ -20,6 +21,7 @@ class LivroRepositoryImpl implements LivroRepository {
   static const sessaoTerminou = Failure('A sessão terminou. Inicie sessão de novo.');
   static const soBibliotecarioConsulta =
       Failure('Só um bibliotecário pode consultar as fontes.');
+  static const detalheFalhou = Failure('Não foi possível abrir o livro. Tente de novo.');
   static const pesquisaFalhou = Failure('Não foi possível pesquisar. Tente de novo.');
 
   /// Livros por página (RN-11.3).
@@ -98,4 +100,18 @@ class LivroRepositoryImpl implements LivroRepository {
       throw Failure.semRede;
     }
   }
+
+  @override
+  Future<DetalheLivro?> obterDetalhe(String isbn) async {
+    try {
+      return await remote.obterDetalhe(isbn);
+    } on PostgrestException {
+      throw detalheFalhou;
+    } catch (_) {
+      throw Failure.semRede;
+    }
+  }
+
+  @override
+  Stream<int> observarDisponiveis(String isbn) => remote.observarDisponiveis(isbn);
 }
