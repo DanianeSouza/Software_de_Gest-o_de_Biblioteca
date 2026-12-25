@@ -7,6 +7,7 @@ import 'package:biblioteca/features/livros/data/models/detalhe_livro_model.dart'
 import 'package:biblioteca/features/livros/data/models/genero_model.dart';
 import 'package:biblioteca/features/livros/data/models/livro_model.dart';
 import 'package:biblioteca/features/livros/data/models/livro_resumo_model.dart';
+import 'package:biblioteca/features/livros/domain/entities/autor.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/detalhe_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
@@ -28,6 +29,15 @@ class LivroRemoteDataSource {
   Future<String> registar(Livro livro) async {
     final isbn = await client.rpc('registar_livro', params: LivroModel.paramsRegisto(livro));
     return isbn as String;
+  }
+
+  /// Função `sugerir_autores` (0011).
+  Future<List<Autor>> sugerirAutores(String nome) async {
+    final linhas = await client.rpc('sugerir_autores', params: {'p_nome': nome}) as List;
+    return [
+      for (final l in linhas.cast<Map<String, dynamic>>())
+        Autor(id: (l['id'] as num).toInt(), nome: l['nome'] as String),
+    ];
   }
 
   /// Função `atualizar_livro` (0010). Devolve a versão nova do livro.
