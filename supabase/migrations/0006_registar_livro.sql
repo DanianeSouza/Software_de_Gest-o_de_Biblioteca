@@ -1,5 +1,6 @@
 -- 0006_registar_livro.sql
--- Regista um livro com os autores e os géneros numa só transação (US6, RF-06).
+-- Regista um livro com os autores, os géneros e a origem de cada campo numa só
+-- transação (US6, RF-06; US7, RN-07.3).
 -- Corre com as permissões de quem chama (security invoker): a RLS do 0003
 -- garante que só um bibliotecário escreve no catálogo.
 -- Erros: 23505 = ISBN já existe · 22023 = dados inválidos · 42501 = sem permissão.
@@ -16,13 +17,20 @@ as $$
                 from generate_series(1, 12) as i) % 10) % 10 = substr(p_isbn, 13, 1)::int;
 $$;
 
+-- Versão anterior (sem origens), caso já tenha sido criada
+drop function if exists public.registar_livro(text, text, text, text, text[], bigint[]);
+
+-- p_origens: { "titulo": "Google Books", ... } com o nome da fonte de cada campo.
+-- Um campo que não aparece foi escrito à mão: origem "Bibliotecário" (fonte_id null).
 create or replace function public.registar_livro(
   p_isbn       text,
   p_titulo     text,
   p_descricao  text,
   p_capa_path  text,
   p_autores    text[],
-  p_generos    bigint[]
+  p_generos    bigint[],
+  p_origens    jsonb default '{}'::jsonb,
+  p_obtido_em  timestamptz default now()
 )
 returns text
 language plpgsql
@@ -33,6 +41,9 @@ declare
   v_nome     text;
   v_autor_id bigint;
   v_ordem    int := 0;
+  v_campo    text;
+  v_fonte    text;
+  v_fonte_id bigint;
 begin
   if not public.isbn13_valido(p_isbn) then
     raise exception 'ISBN inválido.' using errcode = '22023';
@@ -66,9 +77,23 @@ begin
   select p_isbn, g from unnest(p_generos) as g
   on conflict do nothing;
 
+  -- Origem de cada campo (RN-07.3): fonte escolhida ou null = Bibliotecário
+  foreach v_campo in array array['titulo', 'autores', 'descricao', 'capa', 'generos'] loop
+    v_fonte := p_origens ->> v_campo;
+    v_fonte_id := null;
+    if v_fonte is not null then
+      select id into v_fonte_id from public.fontes_bibliograficas where nome = v_fonte;
+      if v_fonte_id is null then
+        raise exception 'Fonte desconhecida: %.', v_fonte using errcode = '22023';
+      end if;
+    end if;
+    insert into public.origens_dados (isbn, campo, fonte_id, obtido_em)
+    values (p_isbn, v_campo, v_fonte_id, coalesce(p_obtido_em, now()));
+  end loop;
+
   return p_isbn;
 end;
 $$;
 
-revoke execute on function public.registar_livro(text, text, text, text, text[], bigint[]) from public, anon;
-grant execute on function public.registar_livro(text, text, text, text, text[], bigint[]) to authenticated;
+revoke execute on function public.registar_livro(text, text, text, text, text[], bigint[], jsonb, timestamptz) from public, anon;
+grant execute on function public.registar_livro(text, text, text, text, text[], bigint[], jsonb, timestamptz) to authenticated;
