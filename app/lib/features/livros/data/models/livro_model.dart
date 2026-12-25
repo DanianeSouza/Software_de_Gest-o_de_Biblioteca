@@ -42,5 +42,6 @@ abstract final class LivroModel {
         'p_capa_path': livro.capaPath,
         'p_autores': [for (final a in livro.autores) a.nome],
         'p_generos': [for (final g in livro.generos) g.id],
+        'p_origens': {for (final o in livro.origens.entries) o.key.name: o.value},
       };
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:biblioteca/features/livros/data/models/genero_model.dart';
 import 'package:biblioteca/features/livros/data/models/livro_model.dart';
 import 'package:biblioteca/features/livros/domain/entities/autor.dart';
+import 'package:biblioteca/features/livros/domain/entities/campo_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 
@@ -59,6 +60,22 @@ void main() {
         'p_capa_path': null,
         'p_autores': ['José Saramago', 'Novo Autor'],
         'p_generos': [1, 4],
+        'p_origens': <String, String>{},
+      });
+    });
+
+    test('envia a fonte de cada campo escolhido (RN-07.3)', () {
+      const livro = Livro(
+        isbn: '9789720046710',
+        titulo: 'T',
+        autores: [Autor(nome: 'A')],
+        generos: [Genero(id: 1, nome: 'Romance')],
+        origens: {CampoLivro.titulo: 'Google Books', CampoLivro.capa: 'Open Library'},
+      );
+
+      expect(LivroModel.paramsRegisto(livro)['p_origens'], {
+        'titulo': 'Google Books',
+        'capa': 'Open Library',
       });
     });
   });

@@ -43,6 +43,7 @@ class RegistarLivro {
       generos: livro.generos,
       descricao: (descricao == null || descricao.isEmpty) ? null : descricao,
       capaPath: livro.capaPath,
+      origens: livro.origens,
     ));
   }
 }

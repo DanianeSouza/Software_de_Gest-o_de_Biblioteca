@@ -3,6 +3,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:biblioteca/core/error/failure.dart';
 import 'package:biblioteca/features/livros/domain/entities/autor.dart';
+import 'package:biblioteca/features/livros/domain/entities/campo_livro.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
 import 'package:biblioteca/features/livros/domain/repositories/livro_repository.dart';
@@ -43,6 +44,20 @@ void main() {
       expect(guardado.autores, const [Autor(nome: 'José Saramago')]);
       expect(guardado.descricao, isNull);
       verify(() => repository.registar(guardado)).called(1);
+    });
+
+    test('mantém a fonte de cada campo escolhido (RN-07.3)', () async {
+      const comOrigens = Livro(
+        isbn: '9780306406157',
+        titulo: 'T',
+        autores: [Autor(nome: 'A')],
+        generos: [romance],
+        origens: {CampoLivro.titulo: 'Open Library'},
+      );
+
+      final guardado = await registarLivro(comOrigens);
+
+      expect(guardado.origens, const {CampoLivro.titulo: 'Open Library'});
     });
 
     test('recusa um ISBN inválido sem chamar o repositório', () async {
