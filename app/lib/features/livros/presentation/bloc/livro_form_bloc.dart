@@ -2,12 +2,15 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:biblioteca/core/error/failure.dart';
+import 'package:biblioteca/features/livros/domain/entities/autor.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
+import 'package:biblioteca/features/livros/domain/entities/livro_ja_existe.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/usecases/obter_generos.dart';
 import 'package:biblioteca/features/livros/domain/usecases/registar_livro.dart';
+import 'package:biblioteca/features/livros/domain/usecases/sugerir_autores.dart';
 
 part 'livro_form_event.dart';
 part 'livro_form_state.dart';
@@ -22,15 +25,21 @@ class LivroFormBloc extends Bloc<LivroFormEvent, LivroFormState> {
     required this.obterGeneros,
     required this.obterDadosIsbn,
     required this.registarLivro,
+    required this.sugerirAutores,
   }) : super(const LivroFormState()) {
     on<LivroFormIniciado>(_onIniciado);
     on<LivroFormIsbnSubmetido>(_onIsbnSubmetido);
     on<LivroFormSubmetido>(_onSubmetido);
+    on<LivroFormAutorEscrito>(_onAutorEscrito);
   }
 
   final ObterGeneros obterGeneros;
   final ObterDadosIsbn obterDadosIsbn;
   final RegistarLivro registarLivro;
+  final SugerirAutores sugerirAutores;
+
+  /// Cada nome escrito tem um número: uma resposta antiga que chegue depois é ignorada.
+  int _pedidoAutor = 0;
 
   Future<void> _onIniciado(LivroFormIniciado event, Emitter<LivroFormState> emit) async {
     emit(state.copyWith(estado: LivroFormEstado.aCarregarGeneros, mensagemErro: null));
@@ -57,31 +66,42 @@ class LivroFormBloc extends Bloc<LivroFormEvent, LivroFormState> {
     ));
     try {
       final dados = await obterDadosIsbn(event.isbn);
-      emit(state.copyWith(estado: LivroFormEstado.pronto, dadosIsbn: dados, aviso: _aviso(dados)));
+      emit(state.copyWith(estado: LivroFormEstado.pronto, dadosIsbn: dados, aviso: dados.aviso));
     } catch (e) {
       emit(state.copyWith(estado: LivroFormEstado.pronto, aviso: _mensagem(e)));
     }
   }
 
-  static const naoEncontrado = 'Livro não encontrado nas fontes. Preencha os dados à mão.';
+  static const naoEncontrado = DadosIsbn.naoEncontrado;
 
-  /// CA-07.5: nenhuma fonte conhece o ISBN · CA-07.4: "Google Books indisponível".
-  String? _aviso(DadosIsbn dados) {
-    if (!dados.encontrado) return naoEncontrado;
-    final falharam = dados.indisponiveis;
-    if (falharam.isEmpty) return null;
-    return falharam.length == 1
-        ? '${falharam.single} indisponível'
-        : '${falharam.join(' e ')} indisponíveis';
+  /// RN-07.5: enquanto o bibliotecário escreve um autor (ou escolhe um das fontes),
+  /// mostra os que já existem com um nome parecido. Sem sugestões, não há erro.
+  Future<void> _onAutorEscrito(LivroFormAutorEscrito event, Emitter<LivroFormState> emit) async {
+    final pedido = ++_pedidoAutor;
+    try {
+      final sugestoes = await sugerirAutores(event.nome);
+      if (pedido != _pedidoAutor) return;
+      emit(state.copyWith(sugestoesAutores: sugestoes));
+    } catch (_) {
+      if (pedido != _pedidoAutor) return;
+      emit(state.copyWith(sugestoesAutores: const []));
+    }
   }
 
   Future<void> _onSubmetido(LivroFormSubmetido event, Emitter<LivroFormState> emit) async {
     if (state.estado == LivroFormEstado.aEnviar) return; // evita guardar duas vezes
 
-    emit(state.copyWith(estado: LivroFormEstado.aEnviar, mensagemErro: null));
+    emit(state.copyWith(estado: LivroFormEstado.aEnviar, mensagemErro: null, isbnExistente: null));
     try {
       final livro = await registarLivro(event.livro);
       emit(state.copyWith(estado: LivroFormEstado.registado, livroRegistado: livro));
+    } on LivroJaExiste catch (e) {
+      // CA-06.4: o ecrã mostra o botão para abrir o livro que já existe
+      emit(state.copyWith(
+        estado: LivroFormEstado.falhou,
+        mensagemErro: e.mensagem,
+        isbnExistente: e.isbn,
+      ));
     } catch (e) {
       emit(state.copyWith(estado: LivroFormEstado.falhou, mensagemErro: _mensagem(e)));
     }
