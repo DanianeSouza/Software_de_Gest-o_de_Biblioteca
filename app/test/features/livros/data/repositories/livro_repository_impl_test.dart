@@ -9,6 +9,7 @@ import 'package:biblioteca/features/livros/domain/entities/autor.dart';
 import 'package:biblioteca/features/livros/domain/entities/dados_isbn.dart';
 import 'package:biblioteca/features/livros/domain/entities/genero.dart';
 import 'package:biblioteca/features/livros/domain/entities/livro.dart';
+import 'package:biblioteca/features/livros/domain/entities/livro_resumo.dart';
 
 class MockLivroRemoteDataSource extends Mock implements LivroRemoteDataSource {}
 
@@ -84,6 +85,49 @@ void main() {
       when(() => remote.registar(any())).thenThrow(Exception('SocketException'));
 
       await expectLater(repository.registar(livro), throwsA(Failure.semRede));
+    });
+  });
+
+  group('pesquisar', () {
+    List<LivroResumo> livros(int n) =>
+        [for (var i = 0; i < n; i++) LivroResumo(isbn: 'isbn$i', titulo: 'Livro $i')];
+
+    void responde(int n) => when(() => remote.pesquisar(
+          texto: any(named: 'texto'),
+          generoId: any(named: 'generoId'),
+          limite: any(named: 'limite'),
+          desvio: any(named: 'desvio'),
+        )).thenAnswer((_) async => livros(n));
+
+    test('CA-11.5: 21 linhas = 20 livros e há mais', () async {
+      responde(21);
+
+      final pagina = await repository.pesquisar(texto: 'os', pagina: 1);
+
+      expect(pagina.livros.length, 20);
+      expect(pagina.temMais, isTrue);
+      verify(() => remote.pesquisar(texto: 'os', generoId: null, limite: 21, desvio: 20))
+          .called(1);
+    });
+
+    test('última página: não há mais', () async {
+      responde(3);
+
+      final pagina = await repository.pesquisar(generoId: 12);
+
+      expect(pagina.livros.length, 3);
+      expect(pagina.temMais, isFalse);
+    });
+
+    test('erro do servidor: mensagem de pesquisa', () async {
+      when(() => remote.pesquisar(
+            texto: any(named: 'texto'),
+            generoId: any(named: 'generoId'),
+            limite: any(named: 'limite'),
+            desvio: any(named: 'desvio'),
+          )).thenThrow(PostgrestException(message: 'x'));
+
+      await expectLater(repository.pesquisar(), throwsA(LivroRepositoryImpl.pesquisaFalhou));
     });
   });
 
