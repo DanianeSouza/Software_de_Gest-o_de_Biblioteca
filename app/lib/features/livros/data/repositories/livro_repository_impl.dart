@@ -16,6 +16,9 @@ class LivroRepositoryImpl implements LivroRepository {
   static const semPermissao = Failure('Só um bibliotecário pode registar livros.');
   static const fontesIndisponiveis =
       Failure('Não foi possível consultar as fontes. Preencha os dados à mão.');
+  static const sessaoTerminou = Failure('A sessão terminou. Inicie sessão de novo.');
+  static const soBibliotecarioConsulta =
+      Failure('Só um bibliotecário pode consultar as fontes.');
   static const naoRegistado =
       Failure('Não foi possível registar o livro. Verifique os dados e tente de novo.');
 
@@ -55,8 +58,15 @@ class LivroRepositoryImpl implements LivroRepository {
   Future<DadosIsbn> obterDadosIsbn(String isbn) async {
     try {
       return await remote.obterDadosIsbn(isbn);
-    } on FunctionException {
-      throw fontesIndisponiveis; // o livro pode ser registado à mão (RNF-R04)
+    } on FunctionException catch (e) {
+      switch (e.status) {
+        case 401: // sem sessão válida
+          throw sessaoTerminou;
+        case 403: // a função só aceita bibliotecários
+          throw soBibliotecarioConsulta;
+        default:
+          throw fontesIndisponiveis; // o livro pode ser registado à mão (RNF-R04)
+      }
     } catch (_) {
       throw Failure.semRede;
     }

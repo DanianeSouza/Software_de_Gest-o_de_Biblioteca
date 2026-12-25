@@ -105,6 +105,24 @@ void main() {
       );
     });
 
+    test('sessão terminou (401)', () async {
+      when(() => remote.obterDadosIsbn(any())).thenThrow(FunctionException(status: 401));
+
+      await expectLater(
+        repository.obterDadosIsbn('9789720046710'),
+        throwsA(LivroRepositoryImpl.sessaoTerminou),
+      );
+    });
+
+    test('não é bibliotecário (403)', () async {
+      when(() => remote.obterDadosIsbn(any())).thenThrow(FunctionException(status: 403));
+
+      await expectLater(
+        repository.obterDadosIsbn('9789720046710'),
+        throwsA(LivroRepositoryImpl.soBibliotecarioConsulta),
+      );
+    });
+
     test('sem rede: mensagem de rede', () async {
       when(() => remote.obterDadosIsbn(any())).thenThrow(Exception('SocketException'));
 
