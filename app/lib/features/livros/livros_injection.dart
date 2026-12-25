@@ -12,6 +12,7 @@ import 'package:biblioteca/features/livros/domain/usecases/obter_dados_isbn.dart
 import 'package:biblioteca/features/livros/domain/usecases/obter_generos.dart';
 import 'package:biblioteca/features/livros/domain/usecases/pesquisar_livros.dart';
 import 'package:biblioteca/features/livros/domain/usecases/registar_livro.dart';
+import 'package:biblioteca/features/livros/domain/usecases/sugerir_autores.dart';
 import 'package:biblioteca/features/livros/domain/usecases/validar_isbn.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/detalhe_livro_bloc.dart';
 import 'package:biblioteca/features/livros/presentation/bloc/editar_livro_bloc.dart';
@@ -31,6 +32,7 @@ void initLivros() {
   sl.registerLazySingleton(() => const ValidarIsbn());
   sl.registerLazySingleton(() => RegistarLivro(sl(), validarIsbn: sl()));
   sl.registerLazySingleton(() => AtualizarLivro(sl(), validarIsbn: sl()));
+  sl.registerLazySingleton(() => SugerirAutores(sl()));
   sl.registerLazySingleton(() => ObterGeneros(sl()));
   sl.registerLazySingleton(() => ObterDadosIsbn(sl(), validarIsbn: sl()));
   sl.registerLazySingleton(() => PesquisarLivros(sl(), validarIsbn: sl()));
@@ -43,12 +45,22 @@ void initLivros() {
 
   // Presentation: um Bloc novo cada vez que o formulário abre
   sl.registerFactory(
-    () => LivroFormBloc(obterGeneros: sl(), obterDadosIsbn: sl(), registarLivro: sl()),
+    () => LivroFormBloc(
+      obterGeneros: sl(),
+      obterDadosIsbn: sl(),
+      registarLivro: sl(),
+      sugerirAutores: sl(),
+    ),
   );
   sl.registerFactory(() => PesquisaBloc(pesquisarLivros: sl(), obterGeneros: sl()));
   sl.registerFactory(() => DetalheLivroBloc(obterDetalhe: sl(), observarDisponiveis: sl()));
   sl.registerFactory(
-    () => EditarLivroBloc(obterDetalhe: sl(), obterGeneros: sl(), atualizarLivro: sl()),
+    () => EditarLivroBloc(
+      obterDetalhe: sl(),
+      obterGeneros: sl(),
+      atualizarLivro: sl(),
+      obterDadosIsbn: sl(),
+    ),
   );
   sl.registerFactory(
     () => ExemplaresBloc(
