@@ -21,4 +21,4 @@ create index multas_estado            on public.multas (estado);
 create index reservas_isbn_estado     on public.reservas (isbn, estado, data_reserva);
 create index avaliacoes_isbn          on public.avaliacoes (isbn);
 create index denuncias_estado         on public.denuncias (estado);
-create index notificacoes_leitor      on public.notificacoes (leitor_id, lida);f f f 
+create index notificacoes_leitor      on public.notificacoes (leitor_id, lida);
