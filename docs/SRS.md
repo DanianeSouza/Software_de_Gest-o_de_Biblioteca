@@ -1312,7 +1312,7 @@ O modelo mostra os **conceitos do negócio** e como se relacionam, não o softwa
 - **Autorização:** políticas RLS em todas as tabelas e buckets (RNF-F03).
 - **Sincronização:** os dados vêm sempre do servidor; os prazos, os estados e as multas nunca são calculados na app (RNF-R02).
 - **Sem rede:** a app mostra a última versão guardada do catálogo, dos empréstimos e das reservas, em modo de leitura, com a hora da última sincronização. Estas cópias ficam numa base de dados local (sqflite). As ações que alteram dados (requisitar, reservar, avaliar…) precisam de rede: a app informa o utilizador e mantém o que foi escrito; não há escritas locais para sincronizar mais tarde (RNF-R06, RNF-R05, CL-82, CL-83).
-- **Atualização ao vivo:** o nº de exemplares disponíveis de um livro chega pelo Supabase Realtime, a partir da tabela `disponibilidade_livros`, que não tem códigos de exemplares (RNF-I04, CL-85).
+- **Atualização ao vivo:** o nº de exemplares disponíveis de um livro chega pelo Supabase Realtime, a partir da tabela `disponibilidade_livros`, que não tem códigos de exemplares. O estado das reservas do leitor (posição na fila, livro disponível para levantar) chega da mesma forma, a partir da tabela `reservas` (RNF-I04, CL-85).
 - **Consumo de dados:** listas paginadas (20 itens), capas em miniatura (≤ 30 KB), imagens em cache e fotografias comprimidas (≤ 500 KB) (RNF-P01, RNF-P02).
 
 ---
@@ -1437,7 +1437,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 | RNF-I01 | Backend em Supabase: PostgreSQL, Auth, Storage e Edge Functions. | §3 "O backend é a Supabase" |
 | RNF-I02 | Código, estrutura da base de dados e Edge Functions num repositório Git. | §3 |
 | RNF-I03 | Imagens no Supabase Storage: capas públicas; fotografias de leitores e de danos privadas. | §2; §8 |
-| RNF-I04 | Supabase Realtime em pelo menos uma tabela: o nº de exemplares disponíveis de um livro atualiza-se sozinho no ecrã. | CL-85 |
+| RNF-I04 | Supabase Realtime em duas tabelas: o nº de exemplares disponíveis de um livro (WP#2) e o estado das reservas do leitor (WP#3) atualizam-se sozinhos no ecrã. | CL-85 |
 
 #### Interface
 

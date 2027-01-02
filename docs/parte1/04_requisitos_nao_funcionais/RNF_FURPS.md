@@ -89,7 +89,7 @@ No FURPS+, a Funcionalidade inclui a segurança e o cumprimento da lei: por isso
 | RNF-I01 | Backend em Supabase: PostgreSQL, Auth, Storage e Edge Functions. | §3 "O backend é a Supabase" |
 | RNF-I02 | Código, estrutura da base de dados e Edge Functions num repositório Git. | §3 |
 | RNF-I03 | Imagens no Supabase Storage: capas públicas; fotografias de leitores e de danos privadas. | §2; §8 |
-| RNF-I04 | Supabase Realtime em pelo menos uma tabela: o nº de exemplares disponíveis de um livro atualiza-se sozinho no ecrã. | CL-85 |
+| RNF-I04 | Supabase Realtime em duas tabelas: o nº de exemplares disponíveis de um livro (WP#2) e o estado das reservas do leitor (WP#3) atualizam-se sozinhos no ecrã. | CL-85 |
 
 ### Interface
 
