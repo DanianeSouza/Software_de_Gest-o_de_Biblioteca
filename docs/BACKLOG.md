@@ -684,12 +684,12 @@ O professor não faz sprints, por isso o projeto avança do início ao fim por f
 ### CARD 61 — Supabase Realtime (1 ou 2 tabelas)
 
 - **Tipo:** `backend` `frontend` `fase-7`
-- **Responsável:** Daniane (disponibilidade dos livros, no card 35); 2.ª tabela a combinar com o WP#3
+- **Responsável:** Daniane (disponibilidade dos livros, no card 35) e Guilherme (reservas, WP#3)
 - **Revisor:** Guilherme
 - **Origem:** resposta do docente ao documento M5 (CL-85); RNF-I04, AD8
 - **Checklist:**
   - [x] `disponibilidade_livros` publicada no Realtime (migração `0009`); o detalhe do livro atualiza o nº de disponíveis sozinho
-  - [ ] (opcional) 2.ª tabela do WP#3, por exemplo o estado das reservas do leitor
+  - [ ] `reservas` publicada no Realtime (WP#3, Guilherme); o leitor vê a posição na fila e o aviso de livro disponível sem recarregar
   - [ ] Demonstração com 2 telemóveis: emprestar num, ver o nº mudar no outro
 - **Depende de:** CARD 35
 
